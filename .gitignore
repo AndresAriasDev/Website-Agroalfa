@@ -1,0 +1,31 @@
+# Este repo versiona SOLO el tema hijo y el plugin propio de la empresa.
+# Todo lo demás (núcleo de WordPress, Divi, uploads, config, caché, backups)
+# se ignora por defecto.
+
+/*
+!/.gitignore
+
+# wp-content: solo el tema hijo y, más adelante, el plugin propio (issue #4)
+!/wp-content/
+/wp-content/*
+!/wp-content/themes/
+/wp-content/themes/*
+!/wp-content/themes/agroalfa/
+/wp-content/themes/agroalfa/*
+!/wp-content/themes/agroalfa/style.css
+!/wp-content/themes/agroalfa/functions.php
+!/wp-content/themes/agroalfa/screenshot.png
+
+!/wp-content/plugins/
+/wp-content/plugins/*
+# El plugin propio de la empresa se agrega aquí en el issue #4
+
+# Por si alguna de estas reglas quedara más abierta de lo previsto,
+# nunca versionar config, uploads, caché ni backups.
+wp-config.php
+/wp-content/uploads/
+/wp-content/cache/
+/wp-content/et-cache/
+*.sql
+*.zip
+*.wpress
