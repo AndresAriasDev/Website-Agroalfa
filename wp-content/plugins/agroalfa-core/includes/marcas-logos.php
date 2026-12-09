@@ -48,7 +48,6 @@ function agroalfa_core_marcas_html( $solo_destacadas, $url_todas = '' ) {
 			'full',
 			false,
 			array(
-				'alt'      => 'Logo de ' . $t->name,
 				'loading'  => 'lazy',
 				'decoding' => 'async',
 			)
