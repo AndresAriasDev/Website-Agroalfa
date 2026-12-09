@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Logos de marcas (issue #13).
  * Shortcodes:
  *  [agroalfa_marcas]         Todas las marcas con productos (pagina de marcas).
- *  [agroalfa_marcas_inicio]  Solo marcas "Destacada" (max. 4), con enlace "ver todas".
+ *  [agroalfa_marcas_inicio]  Solo marcas "Destacada" (max. 6), sin boton: el boton "Ver todas" se arma en Divi.
  * Solo salen marcas con logo. La pagina de marcas exige productos (hide_empty); la fila del Inicio no.
  */
 
@@ -31,7 +31,7 @@ function agroalfa_core_marcas_html( $solo_destacadas, $url_todas = '' ) {
 			'key'   => 'destacada',
 			'value' => '1',
 		);
-		$args['number'] = 4; // La fila del Inicio muestra maximo 4 logos.
+		$args['number'] = 6; // La fila del Inicio muestra maximo 6 logos.
 	}
 
 	$terminos = get_terms( $args );
@@ -69,9 +69,6 @@ function agroalfa_core_marcas_html( $solo_destacadas, $url_todas = '' ) {
 	}
 
 	$html  = '<div class="agroalfa-marcas' . ( $solo_destacadas ? ' agroalfa-marcas--inicio' : '' ) . '"><ul class="agroalfa-marcas__lista">' . $items . '</ul>';
-	if ( $solo_destacadas && $url_todas ) {
-		$html .= '<p class="agroalfa-marcas__todas"><a href="' . esc_url( $url_todas ) . '">Ver todas</a></p>';
-	}
 	return $html . '</div>';
 }
 
@@ -96,10 +93,13 @@ function agroalfa_core_marcas_css() {
 		return;
 	}
 	echo '<style id="agroalfa-marcas-css">'
-		. '.agroalfa-marcas__lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:24px;align-items:center}'
-		. '.agroalfa-marca a,.agroalfa-marca__logo{display:flex;align-items:center;justify-content:center;aspect-ratio:3/2;padding:12px}'
+		. '.agroalfa-marcas .agroalfa-marcas__lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:24px}'
+		. '.agroalfa-marcas--inicio .agroalfa-marcas__lista{grid-template-columns:repeat(2,1fr);gap:16px}'
+		. '@media(min-width:768px){.agroalfa-marcas--inicio .agroalfa-marcas__lista{grid-template-columns:repeat(3,1fr);gap:24px}}'
+		. '.agroalfa-marcas .agroalfa-marca{list-style:none;margin:0;padding:0}'
+		. '.agroalfa-marcas .agroalfa-marca::marker{content:none}'
+		. '.agroalfa-marca a,.agroalfa-marca__logo{display:flex;align-items:center;justify-content:center;aspect-ratio:3/2;padding:12px;box-sizing:border-box}'
 		. '.agroalfa-marca img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}'
-		. '.agroalfa-marcas__todas{text-align:center;margin-top:16px}'
 		. '</style>';
 }
 add_action( 'wp_head', 'agroalfa_core_marcas_css' );
