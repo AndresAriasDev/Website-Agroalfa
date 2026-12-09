@@ -22,6 +22,10 @@
 # NO se versionan: quedan excluidos por la regla /wp-content/plugins/* de arriba.
 !/wp-content/plugins/agroalfa-core/
 
+# Datos reales del cliente (sucursales, teléfonos, direcciones): solo
+# viven en el sitio local, nunca en el repo público (issue #6).
+/wp-content/plugins/agroalfa-core/includes/sucursales-datos.php
+
 # Por si alguna de estas reglas quedara más abierta de lo previsto,
 # nunca versionar config, uploads, caché ni backups.
 wp-config.php

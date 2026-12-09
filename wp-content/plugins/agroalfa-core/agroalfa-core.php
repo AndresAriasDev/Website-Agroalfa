@@ -42,20 +42,25 @@ function agroalfa_core_load_includes() {
 	require_once AGROALFA_CORE_DIR . 'includes/taxonomias-producto.php';
 	require_once AGROALFA_CORE_DIR . 'includes/terminos-producto.php';
 	require_once AGROALFA_CORE_DIR . 'includes/productos-ejemplo.php';
+	require_once AGROALFA_CORE_DIR . 'includes/cpt-sucursal.php';
+	require_once AGROALFA_CORE_DIR . 'includes/sucursales-contenido.php';
 }
 add_action( 'plugins_loaded', 'agroalfa_core_load_includes' );
 
 /**
  * Al activar el plugin: registra CPT y taxonomias, carga familias,
- * subfamilias y cultivos, y crea los productos de ejemplo.
+ * subfamilias y cultivos, crea los productos de ejemplo y las sucursales.
  */
 function agroalfa_core_activar() {
 	require_once AGROALFA_CORE_DIR . 'includes/taxonomias-producto.php';
 	require_once AGROALFA_CORE_DIR . 'includes/terminos-producto.php';
 	require_once AGROALFA_CORE_DIR . 'includes/cpt-producto.php';
 	require_once AGROALFA_CORE_DIR . 'includes/productos-ejemplo.php';
+	require_once AGROALFA_CORE_DIR . 'includes/cpt-sucursal.php';
+	require_once AGROALFA_CORE_DIR . 'includes/sucursales-contenido.php';
 
 	agroalfa_core_activar_terminos_producto();
 	agroalfa_core_activar_productos_ejemplo();
+	agroalfa_core_activar_sucursales();
 }
 register_activation_hook( __FILE__, 'agroalfa_core_activar' );
