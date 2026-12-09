@@ -1,0 +1,86 @@
+{
+    "key": "group_agroalfa_sucursal",
+    "title": "Sucursal",
+    "fields": [
+        {
+            "key": "field_agroalfa_telefono",
+            "label": "Teléfono",
+            "name": "telefono",
+            "type": "text",
+            "required": 0,
+            "placeholder": "0000-0000",
+            "wrapper": {
+                "width": "50"
+            }
+        },
+        {
+            "key": "field_agroalfa_tipo",
+            "label": "Tipo",
+            "name": "tipo",
+            "type": "select",
+            "required": 0,
+            "choices": {
+                "sucursal": "Sucursal",
+                "planta": "Planta"
+            },
+            "default_value": "sucursal",
+            "allow_null": 0,
+            "multiple": 0,
+            "ui": 1,
+            "wrapper": {
+                "width": "50"
+            }
+        },
+        {
+            "key": "field_agroalfa_direccion",
+            "label": "Dirección",
+            "name": "direccion",
+            "type": "textarea",
+            "required": 0,
+            "rows": 2,
+            "new_lines": "br",
+            "wrapper": {
+                "width": "100"
+            }
+        },
+        {
+            "key": "field_agroalfa_enlace_mapa",
+            "label": "Enlace de mapa",
+            "name": "enlace_mapa",
+            "type": "url",
+            "required": 0,
+            "wrapper": {
+                "width": "50"
+            }
+        },
+        {
+            "key": "field_agroalfa_horario",
+            "label": "Horario",
+            "name": "horario",
+            "type": "textarea",
+            "required": 0,
+            "rows": 2,
+            "new_lines": "br",
+            "wrapper": {
+                "width": "50"
+            }
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "sucursal"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "show_in_rest": 0
+}
