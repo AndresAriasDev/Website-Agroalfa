@@ -100,6 +100,10 @@ function agroalfa_core_marcas_css() {
 		. '.agroalfa-marcas .agroalfa-marca::marker{content:none}'
 		. '.agroalfa-marca a,.agroalfa-marca__logo{display:flex;align-items:center;justify-content:center;aspect-ratio:3/2;padding:12px;box-sizing:border-box}'
 		. '.agroalfa-marca img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}'
+		. '.agroalfa-marcas--inicio .agroalfa-marca img{filter:grayscale(1);opacity:.7;transition:filter .2s ease,opacity .2s ease}'
+		. '@media(hover:hover){.agroalfa-marcas--inicio .agroalfa-marca:hover img{filter:none;opacity:1}}'
+		. '.agroalfa-marcas--inicio .agroalfa-marca a:focus-visible img{filter:none;opacity:1}'
+		. '@media(prefers-reduced-motion:reduce){.agroalfa-marcas--inicio .agroalfa-marca img{transition:none}}'
 		. '</style>';
 }
 add_action( 'wp_head', 'agroalfa_core_marcas_css' );
