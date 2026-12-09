@@ -18,7 +18,9 @@
 
 !/wp-content/plugins/
 /wp-content/plugins/*
-# El plugin propio de la empresa se agrega aquí en el issue #4
+# Plugin propio de la empresa (issue #4). ACF y cualquier otro plugin de terceros
+# NO se versionan: quedan excluidos por la regla /wp-content/plugins/* de arriba.
+!/wp-content/plugins/agroalfa-core/
 
 # Por si alguna de estas reglas quedara más abierta de lo previsto,
 # nunca versionar config, uploads, caché ni backups.
