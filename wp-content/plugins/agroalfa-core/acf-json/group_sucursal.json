@@ -7,43 +7,17 @@
             "label": "Teléfono",
             "name": "telefono",
             "type": "text",
-            "instructions": "Como lo dio el cliente. Ej: 2266-0188",
-            "required": 0
-        },
-        {
-            "key": "field_agroalfa_direccion",
-            "label": "Dirección",
-            "name": "direccion",
-            "type": "textarea",
-            "instructions": "",
             "required": 0,
-            "rows": 2,
-            "new_lines": "br"
-        },
-        {
-            "key": "field_agroalfa_enlace_mapa",
-            "label": "Enlace de mapa",
-            "name": "enlace_mapa",
-            "type": "url",
-            "instructions": "Vacío hasta que el cliente lo entregue.",
-            "required": 0
-        },
-        {
-            "key": "field_agroalfa_horario",
-            "label": "Horario",
-            "name": "horario",
-            "type": "textarea",
-            "instructions": "Vacío hasta que el cliente lo entregue.",
-            "required": 0,
-            "rows": 2,
-            "new_lines": "br"
+            "placeholder": "0000-0000",
+            "wrapper": {
+                "width": "50"
+            }
         },
         {
             "key": "field_agroalfa_tipo",
             "label": "Tipo",
             "name": "tipo",
             "type": "select",
-            "instructions": "",
             "required": 0,
             "choices": {
                 "sucursal": "Sucursal",
@@ -52,15 +26,44 @@
             "default_value": "sucursal",
             "allow_null": 0,
             "multiple": 0,
-            "ui": 1
+            "ui": 1,
+            "wrapper": {
+                "width": "50"
+            }
         },
         {
-            "key": "field_agroalfa_orden",
-            "label": "Orden",
-            "name": "orden",
-            "type": "number",
-            "instructions": "Define el orden del listado.",
-            "required": 0
+            "key": "field_agroalfa_direccion",
+            "label": "Dirección",
+            "name": "direccion",
+            "type": "textarea",
+            "required": 0,
+            "rows": 2,
+            "new_lines": "br",
+            "wrapper": {
+                "width": "100"
+            }
+        },
+        {
+            "key": "field_agroalfa_enlace_mapa",
+            "label": "Enlace de mapa",
+            "name": "enlace_mapa",
+            "type": "url",
+            "required": 0,
+            "wrapper": {
+                "width": "50"
+            }
+        },
+        {
+            "key": "field_agroalfa_horario",
+            "label": "Horario",
+            "name": "horario",
+            "type": "textarea",
+            "required": 0,
+            "rows": 2,
+            "new_lines": "br",
+            "wrapper": {
+                "width": "50"
+            }
         }
     ],
     "location": [

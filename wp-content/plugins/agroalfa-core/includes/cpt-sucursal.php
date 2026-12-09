@@ -21,7 +21,7 @@ function agroalfa_core_registrar_cpt_sucursal() {
 			'show_ui'      => true,
 			'show_in_menu' => true,
 			'menu_icon'    => 'dashicons-location',
-			'supports'     => array( 'title' ),
+			'supports'     => array( 'title', 'thumbnail' ),
 			'show_in_rest' => false,
 		)
 	);

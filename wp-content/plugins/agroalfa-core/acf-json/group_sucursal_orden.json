@@ -1,0 +1,30 @@
+{
+    "key": "group_agroalfa_sucursal_orden",
+    "title": "Orden",
+    "fields": [
+        {
+            "key": "field_agroalfa_orden",
+            "label": "Orden en el listado",
+            "name": "orden",
+            "type": "number",
+            "required": 0
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "sucursal"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "side",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "show_in_rest": 0
+}
