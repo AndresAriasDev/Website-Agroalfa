@@ -38,6 +38,24 @@ add_filter( 'acf/settings/load_json', 'agroalfa_core_acf_json_load_point' );
  * Cada issue agrega aqui su archivo cuando corresponda.
  */
 function agroalfa_core_load_includes() {
-	// Ejemplo: require AGROALFA_CORE_DIR . 'includes/cpt-producto.php';
+	require_once AGROALFA_CORE_DIR . 'includes/cpt-producto.php';
+	require_once AGROALFA_CORE_DIR . 'includes/taxonomias-producto.php';
+	require_once AGROALFA_CORE_DIR . 'includes/terminos-producto.php';
+	require_once AGROALFA_CORE_DIR . 'includes/productos-ejemplo.php';
 }
 add_action( 'plugins_loaded', 'agroalfa_core_load_includes' );
+
+/**
+ * Al activar el plugin: registra CPT y taxonomias, carga familias,
+ * subfamilias y cultivos, y crea los productos de ejemplo.
+ */
+function agroalfa_core_activar() {
+	require_once AGROALFA_CORE_DIR . 'includes/taxonomias-producto.php';
+	require_once AGROALFA_CORE_DIR . 'includes/terminos-producto.php';
+	require_once AGROALFA_CORE_DIR . 'includes/cpt-producto.php';
+	require_once AGROALFA_CORE_DIR . 'includes/productos-ejemplo.php';
+
+	agroalfa_core_activar_terminos_producto();
+	agroalfa_core_activar_productos_ejemplo();
+}
+register_activation_hook( __FILE__, 'agroalfa_core_activar' );

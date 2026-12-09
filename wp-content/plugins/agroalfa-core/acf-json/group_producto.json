@@ -1,0 +1,97 @@
+{
+    "key": "group_agroalfa_producto",
+    "title": "Producto",
+    "fields": [
+        {
+            "key": "field_agroalfa_presentaciones",
+            "label": "Presentaciones",
+            "name": "presentaciones",
+            "type": "text",
+            "instructions": "Ej: 1 L, 5 L, 20 L",
+            "required": 0
+        },
+        {
+            "key": "field_agroalfa_descripcion_corta",
+            "label": "Descripción corta",
+            "name": "descripcion_corta",
+            "type": "textarea",
+            "instructions": "Texto breve para la tarjeta y el inicio de la ficha del producto.",
+            "required": 0,
+            "rows": 3
+        },
+        {
+            "key": "field_agroalfa_beneficios",
+            "label": "Beneficios",
+            "name": "beneficios",
+            "type": "textarea",
+            "instructions": "Uno por línea. Solo los que entregue el cliente, no inventar.",
+            "required": 0,
+            "rows": 4,
+            "new_lines": "br"
+        },
+        {
+            "key": "field_agroalfa_composicion",
+            "label": "Composición o especificaciones",
+            "name": "composicion",
+            "type": "textarea",
+            "instructions": "",
+            "required": 0,
+            "rows": 4,
+            "new_lines": "br"
+        },
+        {
+            "key": "field_agroalfa_ficha_tecnica",
+            "label": "Ficha técnica (PDF)",
+            "name": "ficha_tecnica",
+            "type": "file",
+            "instructions": "",
+            "required": 0,
+            "return_format": "array",
+            "library": "all",
+            "mime_types": "pdf"
+        },
+        {
+            "key": "field_agroalfa_relacionados",
+            "label": "Productos relacionados",
+            "name": "relacionados",
+            "type": "relationship",
+            "instructions": "Elegidos a mano. Si quedan vacíos, el sitio muestra otros de la misma subfamilia o familia.",
+            "required": 0,
+            "post_type": [
+                "producto"
+            ],
+            "filters": [
+                "search"
+            ],
+            "max": 4,
+            "return_format": "id"
+        },
+        {
+            "key": "field_agroalfa_destacado",
+            "label": "Destacado",
+            "name": "destacado",
+            "type": "true_false",
+            "instructions": "Para mostrar el producto en la portada.",
+            "required": 0,
+            "ui": 1,
+            "default_value": 0
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "producto"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "show_in_rest": 0
+}
