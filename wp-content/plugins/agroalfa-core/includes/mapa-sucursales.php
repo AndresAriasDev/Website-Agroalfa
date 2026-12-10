@@ -1,0 +1,100 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Mapa dinámico de sucursales (OpenStreetMap + Leaflet, sin claves).
+ * Shortcode: [agroalfa_mapa_sucursales]
+ * Leaflet se carga desde assets/vendor solo cuando la sección entra en pantalla.
+ */
+
+function agroalfa_core_mapa_datos() {
+	$posts = get_posts(
+		array(
+			'post_type'      => 'sucursal',
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'meta_key'       => 'orden',
+			'orderby'        => 'meta_value_num',
+			'order'          => 'ASC',
+		)
+	);
+
+	$datos = array();
+	foreach ( $posts as $p ) {
+		$lat = get_post_meta( $p->ID, 'latitud', true );
+		$lng = get_post_meta( $p->ID, 'longitud', true );
+		if ( '' === $lat || '' === $lng ) {
+			continue;
+		}
+		$tel = (string) get_post_meta( $p->ID, 'telefono', true );
+		$datos[] = array(
+			'id'        => $p->ID,
+			'nombre'    => $p->post_title,
+			'direccion' => wp_strip_all_tags( (string) get_post_meta( $p->ID, 'direccion', true ) ),
+			'telefono'  => $tel,
+			'tel'       => preg_replace( '/\D+/', '', $tel ),
+			'tipo'      => (string) get_post_meta( $p->ID, 'tipo', true ),
+			'matriz'    => false !== stripos( $p->post_title, 'matriz' ),
+			'lat'       => (float) $lat,
+			'lng'       => (float) $lng,
+		);
+	}
+	return $datos;
+}
+
+function agroalfa_core_mapa_registrar_assets() {
+	$base = AGROALFA_CORE_URL . 'assets/';
+	wp_register_style( 'agroalfa-mapa', $base . 'mapa-sucursales.css', array(), AGROALFA_CORE_VERSION );
+	wp_register_script( 'agroalfa-mapa', $base . 'mapa-sucursales.js', array(), AGROALFA_CORE_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+}
+add_action( 'wp_enqueue_scripts', 'agroalfa_core_mapa_registrar_assets' );
+
+function agroalfa_core_mapa_shortcode() {
+	$datos = agroalfa_core_mapa_datos();
+	if ( empty( $datos ) ) {
+		return '';
+	}
+
+	wp_enqueue_style( 'agroalfa-mapa' );
+	wp_enqueue_script( 'agroalfa-mapa' );
+
+	$visibles = 6;
+	$extra    = max( 0, count( $datos ) - $visibles );
+	$vendor   = AGROALFA_CORE_URL . 'assets/vendor/leaflet/';
+	$inicial  = $datos[0];
+
+	ob_start();
+	?>
+	<div class="agm" data-agm data-leaflet-js="<?php echo esc_url( $vendor . 'leaflet.js' ); ?>" data-leaflet-css="<?php echo esc_url( $vendor . 'leaflet.css' ); ?>" data-sucursales="<?php echo esc_attr( wp_json_encode( $datos ) ); ?>">
+		<div class="agm__cuerpo">
+			<div class="agm__mapa" data-agm-mapa role="region" aria-label="Mapa de sucursales">
+				<span class="agm__skeleton" aria-hidden="true"></span>
+			</div>
+			<div class="agm__lista-caja">
+				<ul class="agm__lista" data-agm-lista>
+					<?php foreach ( $datos as $i => $s ) : ?>
+						<li<?php echo $i >= $visibles ? ' class="agm__item--oculto" hidden' : ''; ?>>
+							<button type="button" class="agm__item<?php echo 0 === $i ? ' is-activo' : ''; ?><?php echo $s['matriz'] ? ' agm__item--matriz' : ''; ?>" data-id="<?php echo (int) $s['id']; ?>" aria-pressed="<?php echo 0 === $i ? 'true' : 'false'; ?>">
+								<span class="agm__punto" aria-hidden="true"></span>
+								<span class="agm__item-nombre"><?php echo esc_html( $s['nombre'] ); ?></span>
+							</button>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+				<?php if ( $extra > 0 ) : ?>
+					<button type="button" class="agm__mas" data-agm-mas aria-expanded="false">+ <?php echo (int) $extra; ?> sucursales más</button>
+				<?php endif; ?>
+			</div>
+		</div>
+		<div class="agm__barra" data-agm-barra aria-live="polite">
+			<strong class="agm__barra-nombre" data-agm-nombre><?php echo esc_html( $inicial['nombre'] ); ?></strong>
+			<span class="agm__barra-dir" data-agm-dir><?php echo esc_html( $inicial['direccion'] ); ?></span>
+			<a class="agm__barra-tel" data-agm-tel href="tel:+505<?php echo esc_attr( $inicial['tel'] ); ?>"><?php echo esc_html( $inicial['telefono'] ); ?></a>
+		</div>
+	</div>
+	<?php
+	return ob_get_clean();
+}
+add_shortcode( 'agroalfa_mapa_sucursales', 'agroalfa_core_mapa_shortcode' );

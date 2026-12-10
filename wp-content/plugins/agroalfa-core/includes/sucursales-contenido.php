@@ -57,6 +57,36 @@ function agroalfa_core_cargar_sucursales() {
 			update_field( 'horario', '', $id_sucursal );
 		}
 	}
+	agroalfa_core_cargar_coordenadas();
+}
+
+/**
+ * Guarda latitud y longitud en las sucursales que ya existen, si los datos
+ * locales las traen (no sobrescribe lo que se haya editado a mano).
+ */
+function agroalfa_core_cargar_coordenadas() {
+	if ( ! function_exists( 'update_field' ) ) {
+		return;
+	}
+	foreach ( agroalfa_core_sucursales() as $sucursal ) {
+		if ( ! isset( $sucursal['lat'], $sucursal['lng'] ) ) {
+			continue;
+		}
+		$ids = get_posts(
+			array(
+				'post_type'      => 'sucursal',
+				'title'          => $sucursal['nombre'],
+				'post_status'    => 'publish',
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+			)
+		);
+		if ( empty( $ids ) || get_post_meta( $ids[0], 'latitud', true ) !== '' ) {
+			continue;
+		}
+		update_field( 'latitud', $sucursal['lat'], $ids[0] );
+		update_field( 'longitud', $sucursal['lng'], $ids[0] );
+	}
 }
 
 /**
