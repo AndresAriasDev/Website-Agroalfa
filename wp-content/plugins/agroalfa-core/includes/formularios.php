@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Formularios de Contacto y Cotizacion.
  * Shortcodes: [agroalfa_contacto] y [agroalfa_cotizacion producto="..."]
- * Atributo opcional mapa="no" para mostrar solo el formulario.
+ * El mapa va aparte: [agroalfa_mapa_simple].
  * Envio por AJAX; antispam: honeypot, tiempo minimo, nonce y limite por IP.
  */
 
@@ -84,21 +84,17 @@ function agroalfa_core_form_html( $tipo, $producto = '' ) {
 }
 
 function agroalfa_core_form_con_mapa( $tipo, $atts ) {
-	$form = agroalfa_core_form_html( $tipo, $atts['producto'] );
-	if ( 'no' === $atts['mapa'] ) {
-		return '<div class="afm-caja">' . $form . '</div>';
-	}
-	return '<div class="afm-bloque"><div class="afm-bloque__mapa">' . do_shortcode( '[agroalfa_mapa_simple]' ) . '</div><div class="afm-caja">' . $form . '</div></div>';
+	return '<div class="afm-caja">' . agroalfa_core_form_html( $tipo, $atts['producto'] ) . '</div>';
 }
 
 function agroalfa_core_contacto_shortcode( $atts ) {
-	$atts = shortcode_atts( array( 'mapa' => 'si', 'producto' => '' ), $atts );
+	$atts = shortcode_atts( array( 'producto' => '' ), $atts );
 	return agroalfa_core_form_con_mapa( 'contacto', $atts );
 }
 add_shortcode( 'agroalfa_contacto', 'agroalfa_core_contacto_shortcode' );
 
 function agroalfa_core_cotizacion_shortcode( $atts ) {
-	$atts = shortcode_atts( array( 'mapa' => 'si', 'producto' => '' ), $atts );
+	$atts = shortcode_atts( array( 'producto' => '' ), $atts );
 	if ( '' === $atts['producto'] && is_singular( 'producto' ) ) {
 		$atts['producto'] = get_the_title();
 	}

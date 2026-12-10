@@ -63,6 +63,12 @@ function agroalfa_core_mapa_shortcode( $atts = array(), $content = "", $tag = ""
 
 	$vendor   = AGROALFA_CORE_URL . 'assets/vendor/leaflet/';
 	$inicial  = $datos[0];
+	foreach ( $datos as $d ) {
+		if ( $simple && $d["matriz"] ) {
+			$inicial = $d;
+			break;
+		}
+	}
 
 	ob_start();
 	?>

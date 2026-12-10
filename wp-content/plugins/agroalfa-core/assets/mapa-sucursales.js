@@ -91,7 +91,8 @@
 			Array.prototype.forEach.call(items, function (b) {
 				b.addEventListener('click', function () { elegir(Number(b.dataset.id)); });
 			});
-			if (!raiz.hasAttribute('data-agm-simple')) { elegir(actual, false); }
+			if (raiz.hasAttribute('data-agm-simple')) { actual = (datos.filter(function (d) { return d.matriz; })[0] || datos[0]).id; }
+			elegir(actual, false);
 		}).catch(function () {
 			raiz.classList.add('is-error');
 		});

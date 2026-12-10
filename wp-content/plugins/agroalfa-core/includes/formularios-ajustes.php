@@ -95,7 +95,7 @@ function agroalfa_core_ajustes_pagina() {
 		</form>
 		<hr>
 		<h2>Cómo usar los formularios</h2>
-		<p><code>[agroalfa_contacto]</code> muestra el mapa de sucursales con el formulario de contacto. <code>[agroalfa_cotizacion producto="Nombre"]</code> muestra el formulario de cotización (en la ficha de producto toma el nombre automáticamente). Pégalos en un módulo de Código o de Texto de Divi.</p>
+		<p><code>[agroalfa_contacto]</code> muestra solo el formulario de contacto. <code>[agroalfa_mapa_simple]</code> muestra solo el mapa de sucursales. <code>[agroalfa_cotizacion producto="Nombre"]</code> muestra solo el formulario de cotización (en la ficha de producto toma el nombre automáticamente). Pégalos en un módulo de Código o de Texto de Divi.</p>
 	</div>
 	<?php
 }
