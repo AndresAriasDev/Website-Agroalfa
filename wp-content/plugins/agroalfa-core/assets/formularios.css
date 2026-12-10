@@ -13,7 +13,7 @@
 .afm input:focus,.afm select:focus,.afm textarea:focus{outline:none;border-color:var(--af-verde);box-shadow:0 0 0 3px rgba(0,173,105,.2)}
 .afm__campo.is-error input,.afm__campo.is-error select,.afm__campo.is-error textarea{border-color:var(--af-error)}
 .afm__error{font-size:13px;color:var(--af-error)}
-.afm__boton{position:relative;margin-top:20px;width:100%;min-height:50px;padding:0 24px;font:inherit;font-size:17px;font-weight:700;color:#fff;background:var(--af-verde);border:0;border-radius:999px;cursor:pointer;transition:background-color .15s}
+.afm__boton{position:relative;display:block;margin:18px 0 0 auto;width:40%;min-width:150px;padding:10px 24px;font:inherit;font-size:16px;font-weight:700;line-height:1.4;color:#fff;background:var(--af-verde);border:0;border-radius:999px;cursor:pointer;transition:background-color .15s}
 .afm__boton:hover{background:var(--af-verde-osc)}
 .afm__boton:focus-visible{outline:3px solid var(--af-naranja);outline-offset:2px}
 .afm__boton:disabled{cursor:progress;opacity:.8}
@@ -24,5 +24,19 @@
 .afm__estado.is-ok{padding:12px 14px;border-radius:10px;background:#e5f6ee;color:#065f46;font-weight:700}
 .afm__estado.is-error{padding:12px 14px;border-radius:10px;background:#fdecea;color:var(--af-error)}
 
-@media (max-width:520px){.afm{padding:20px}.afm__fila{grid-template-columns:1fr}}
+@media (max-width:520px){.afm__boton{width:100%}.afm{padding:20px}.afm__fila{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.afm__spinner{animation-duration:1.6s}}
+
+/* Modal de confirmación */
+.afm-modal{position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,25,18,.55)}
+.afm-modal[hidden]{display:none}
+.afm-modal__caja{position:relative;width:100%;max-width:420px;padding:36px 28px 30px;text-align:center;background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;font-family:inherit;color:#1b2a23;outline:none;opacity:0;transform:translateY(12px) scale(.97);transition:opacity .2s,transform .2s}
+.afm-modal.is-abierto .afm-modal__caja{opacity:1;transform:none}
+.afm-modal__x{position:absolute;top:8px;right:10px;width:40px;height:40px;font-size:28px;line-height:1;color:#4a5a52;background:none;border:0;border-radius:50%;cursor:pointer}
+.afm-modal__x:hover{background:#f1f6f3}
+.afm-modal__x:focus-visible{outline:2px solid #00AD69}
+.afm-modal__icono{display:flex;justify-content:center;margin-bottom:14px}
+.afm-modal__txt{margin:0;font-size:18px;line-height:1.45;font-weight:700}
+.afm-modal__barra{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#00AD69;transform-origin:left}
+@keyframes afm-barra{to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.afm-modal__caja{transition:none}}
