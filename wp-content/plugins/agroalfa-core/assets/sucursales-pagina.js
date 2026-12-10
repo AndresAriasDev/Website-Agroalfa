@@ -27,10 +27,7 @@
 		cargarLeaflet(raiz).then(function () {
 			var mapa = L.map(raiz.querySelector('[data-asp-mapa]'), AgroalfaMapa.opciones());
 			AgroalfaMapa.activar(mapa);
-			L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-				maxZoom: 18,
-				attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-			}).addTo(mapa);
+			AgroalfaMapa.capaBase(mapa, raiz);
 
 			var marcadores = {};
 			var puntos = [];
