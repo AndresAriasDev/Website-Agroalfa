@@ -62,7 +62,7 @@
 				actual = id;
 				nombre.textContent = s.nombre;
 				dir.textContent = s.direccion;
-				tel.textContent = s.telefono;
+				tel.querySelector('[data-agm-telnum]').textContent = s.telefono;
 				tel.href = 'tel:+505' + s.tel;
 				Array.prototype.forEach.call(items, function (b) {
 					var on = Number(b.dataset.id) === id;
