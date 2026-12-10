@@ -40,3 +40,7 @@
 .afm-modal__barra{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#00AD69;transform-origin:left}
 @keyframes afm-barra{to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.afm-modal__caja{transition:none}}
+
+/* Sin el fondo de color del autocompletado del navegador */
+.afm input:-webkit-autofill,.afm input:-webkit-autofill:hover,.afm input:-webkit-autofill:focus,.afm textarea:-webkit-autofill,.afm select:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #fff inset!important;box-shadow:0 0 0 1000px #fff inset!important;-webkit-text-fill-color:#1b2a23!important;caret-color:#1b2a23;transition:background-color 99999s ease-in-out 0s}
+.afm input:autofill{box-shadow:0 0 0 1000px #fff inset!important;-webkit-text-fill-color:#1b2a23!important}
