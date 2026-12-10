@@ -1,7 +1,7 @@
 .afm-caja{min-width:0}
 .afm,.afm *{box-sizing:border-box}
 .afm{--af-verde:#00AD69;--af-verde-osc:#009764;--af-naranja:#F98E2B;--af-borde:#d5ddd8;--af-texto:#1b2a23;--af-error:#b3261e;font-family:inherit;color:var(--af-texto);background:#fff;border:1px solid #e3e8e5;border-radius:16px;padding:28px;box-shadow:0 6px 24px rgba(16,40,28,.08)}
-.afm__titulo{margin:0 0 6px;font-size:26px;line-height:1.2;color:var(--af-verde-osc)}
+.afm__titulo{margin:0 0 6px;font-weight:700;font-size:26px;line-height:1.2;color:var(--af-verde-osc)}
 .afm__producto{margin:0 0 14px;font-size:15px}
 .afm__trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .afm__fila{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
