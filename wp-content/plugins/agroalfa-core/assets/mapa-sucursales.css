@@ -57,3 +57,9 @@
 .agm .agm__lista-caja ul.agm__lista{padding:14px !important;gap:8px}
 .agm .agm__lista-caja ul.agm__lista>li{min-height:0}
 }
+
+/* Variante simple: solo mapa; la ficha aparece al elegir un pin */
+.agm.agm--simple .agm__cuerpo{grid-template-columns:1fr;height:460px;min-height:0}
+.agm--simple .agm__barra{display:none}
+.agm--simple.is-sel .agm__barra{display:grid}
+@media (max-width:767px){.agm.agm--simple .agm__cuerpo{height:340px;grid-template-rows:1fr}}

@@ -60,6 +60,7 @@
 				var s = datos.filter(function (d) { return d.id === id; })[0];
 				if (!s) { return; }
 				actual = id;
+				raiz.classList.add('is-sel');
 				nombre.textContent = s.nombre;
 				dir.textContent = s.direccion;
 				tel.querySelector('[data-agm-telnum]').textContent = s.telefono;
@@ -90,7 +91,7 @@
 			Array.prototype.forEach.call(items, function (b) {
 				b.addEventListener('click', function () { elegir(Number(b.dataset.id)); });
 			});
-			elegir(actual, false);
+			if (!raiz.hasAttribute('data-agm-simple')) { elegir(actual, false); }
 		}).catch(function () {
 			raiz.classList.add('is-error');
 		});

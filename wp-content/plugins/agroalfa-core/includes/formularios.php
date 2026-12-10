@@ -88,7 +88,7 @@ function agroalfa_core_form_con_mapa( $tipo, $atts ) {
 	if ( 'no' === $atts['mapa'] ) {
 		return '<div class="afm-caja">' . $form . '</div>';
 	}
-	return '<div class="afm-bloque"><div class="afm-bloque__mapa">' . do_shortcode( '[agroalfa_mapa_sucursales]' ) . '</div><div class="afm-caja">' . $form . '</div></div>';
+	return '<div class="afm-bloque"><div class="afm-bloque__mapa">' . do_shortcode( '[agroalfa_mapa_simple]' ) . '</div><div class="afm-caja">' . $form . '</div></div>';
 }
 
 function agroalfa_core_contacto_shortcode( $atts ) {
