@@ -50,6 +50,7 @@ function agroalfa_core_load_includes() {
 	require_once AGROALFA_CORE_DIR . 'includes/consultas.php';
 	require_once AGROALFA_CORE_DIR . 'includes/formularios-ajustes.php';
 	require_once AGROALFA_CORE_DIR . 'includes/formularios.php';
+	require_once AGROALFA_CORE_DIR . 'includes/pantalla-carga.php';
 }
 add_action( 'plugins_loaded', 'agroalfa_core_load_includes' );
 
