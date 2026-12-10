@@ -47,7 +47,8 @@ function agroalfa_core_mapa_datos() {
 function agroalfa_core_mapa_registrar_assets() {
 	$base = AGROALFA_CORE_URL . 'assets/';
 	wp_register_style( 'agroalfa-mapa', $base . 'mapa-sucursales.css', array(), filemtime( AGROALFA_CORE_DIR . 'assets/mapa-sucursales.css' ) );
-	wp_register_script( 'agroalfa-mapa', $base . 'mapa-sucursales.js', array(), filemtime( AGROALFA_CORE_DIR . 'assets/mapa-sucursales.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	wp_register_script( 'agroalfa-mapa-comun', $base . 'mapa-comun.js', array(), filemtime( AGROALFA_CORE_DIR . 'assets/mapa-comun.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	wp_register_script( 'agroalfa-mapa', $base . 'mapa-sucursales.js', array( 'agroalfa-mapa-comun' ), filemtime( AGROALFA_CORE_DIR . 'assets/mapa-sucursales.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 }
 add_action( 'wp_enqueue_scripts', 'agroalfa_core_mapa_registrar_assets' );
 

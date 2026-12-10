@@ -1,0 +1,46 @@
+.asp{--v:#00AD69;--vo:#009764;--n:#F98E2B;--b:#e3e8e5;--t:#1b2a23;display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;color:var(--t);font-family:inherit}
+.asp *{box-sizing:border-box}
+.asp ul.asp__lista{list-style:none !important;margin:0 !important;padding:0 !important;display:flex;flex-direction:column;gap:8px}
+.asp ul.asp__lista>li{list-style:none !important;margin:0 !important;padding:0 !important;flex:1;display:flex;min-height:44px}
+.asp__item{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:0 16px;border:1px solid var(--b);border-radius:10px;background:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
+.asp__item:hover{border-color:var(--v)}
+.asp__item:focus-visible{outline:2px solid var(--v);outline-offset:2px}
+.asp__flecha{flex:none;opacity:0}
+.asp__item.is-activo{background:var(--v);border-color:var(--v);color:#fff}
+.asp__item.is-activo .asp__flecha{opacity:1}
+.asp__mapa-caja{position:relative;border-radius:20px;overflow:hidden;min-height:480px;background:#e9eeeb}
+.asp__mapa{position:absolute;inset:0;z-index:0}
+.asp__mapa .leaflet-container{width:100%;height:100%;font:inherit}
+.asp__skeleton{position:absolute;inset:0;background:linear-gradient(100deg,#e9eeeb 30%,#f4f7f5 50%,#e9eeeb 70%) 0 0/200% 100%;animation:asp-brillo 1.4s linear infinite}
+.asp.is-listo .asp__skeleton{display:none}
+@keyframes asp-brillo{to{background-position:-200% 0}}
+.asp__tarjeta{position:absolute;z-index:1000;top:16px;left:16px;width:min(300px,calc(100% - 32px));display:flex;flex-direction:column;gap:6px;padding:18px 20px;border-radius:16px;background:#fff;box-shadow:0 10px 30px rgba(16,40,28,.18)}
+.asp__etiqueta{align-self:flex-start;padding:4px 10px;border-radius:999px;background:#e5f6ee;color:var(--vo);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.asp__nombre{font-size:20px;line-height:1.2;margin-top:4px}
+.asp__dir{font-size:14px;opacity:.8;line-height:1.4}
+.asp__tel{font-size:15px;font-weight:700}
+.asp__botones{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.asp__btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--v);color:var(--vo);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;background:#fff;transition:background-color .15s,color .15s}
+.asp__btn:hover{background:#e5f6ee}
+.asp__btn--lleno{background:var(--v);color:#fff}
+.asp__btn--lleno:hover{background:var(--vo);color:#fff}
+.asp-pin{background:none;border:0}
+.asp-pin svg{display:block;overflow:visible;transform-origin:50% 100%;transition:transform .15s;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.asp-pin path{fill:var(--v,#00AD69);stroke:#fff;stroke-width:1.5}
+.asp-pin circle{fill:#fff}
+.asp-pin--matriz path{fill:var(--n,#F98E2B)}
+.asp-pin.is-activo svg{transform:scale(1.25)}
+.asp .leaflet-control-zoom a{width:36px;height:36px;line-height:36px}
+@media (max-width:900px){.asp{grid-template-columns:210px minmax(0,1fr)}}
+@media (max-width:767px){
+.asp{grid-template-columns:1fr;gap:14px}
+.asp__mapa-caja{display:contents}
+.asp ul.asp__lista{order:3;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.asp__tarjeta{order:1;position:static;width:100%;scroll-margin-top:90px;box-shadow:0 4px 18px rgba(16,40,28,.12);border:1px solid var(--b)}
+.asp__mapa{order:2;position:relative;inset:auto;height:320px;border-radius:16px;overflow:hidden;background:#e9eeeb}
+.asp ul.asp__lista>li{min-height:48px}
+.asp__item{font-size:14px;padding:6px 12px}
+.asp__botones .asp__btn{flex:1}
+}
+@media (prefers-reduced-motion:reduce){.asp__skeleton{animation:none}.asp-pin svg,.asp__item,.asp__btn{transition:none}}
+.asp .leaflet-bottom.leaflet-right{margin:0 6px 14px 0}
