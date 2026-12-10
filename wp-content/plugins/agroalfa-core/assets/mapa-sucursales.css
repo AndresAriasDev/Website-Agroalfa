@@ -57,3 +57,7 @@
 .agm .agm__lista-caja ul.agm__lista{padding:14px !important;gap:8px}
 .agm .agm__lista-caja ul.agm__lista>li{min-height:0}
 }
+
+/* Variante simple: solo mapa y ficha, sin lista */
+.agm.agm--simple .agm__cuerpo{grid-template-columns:1fr;height:460px;min-height:0}
+@media (max-width:767px){.agm.agm--simple .agm__cuerpo{height:340px;grid-template-rows:1fr}}

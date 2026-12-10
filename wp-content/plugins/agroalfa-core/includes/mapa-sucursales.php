@@ -51,7 +51,8 @@ function agroalfa_core_mapa_registrar_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'agroalfa_core_mapa_registrar_assets' );
 
-function agroalfa_core_mapa_shortcode() {
+function agroalfa_core_mapa_shortcode( $atts = array(), $content = "", $tag = "" ) {
+	$simple = "agroalfa_mapa_simple" === $tag;
 	$datos = agroalfa_core_mapa_datos();
 	if ( empty( $datos ) ) {
 		return '';
@@ -62,14 +63,21 @@ function agroalfa_core_mapa_shortcode() {
 
 	$vendor   = AGROALFA_CORE_URL . 'assets/vendor/leaflet/';
 	$inicial  = $datos[0];
+	foreach ( $datos as $d ) {
+		if ( $simple && $d["matriz"] ) {
+			$inicial = $d;
+			break;
+		}
+	}
 
 	ob_start();
 	?>
-	<div class="agm" data-agm data-leaflet-js="<?php echo esc_url( $vendor . 'leaflet.js' ); ?>" data-leaflet-css="<?php echo esc_url( $vendor . 'leaflet.css' ); ?>" data-sucursales="<?php echo esc_attr( wp_json_encode( $datos ) ); ?>">
+	<div class="agm<?php echo $simple ? " agm--simple" : ""; ?>" data-agm<?php echo $simple ? " data-agm-simple" : ""; ?> data-leaflet-js="<?php echo esc_url( $vendor . 'leaflet.js' ); ?>" data-leaflet-css="<?php echo esc_url( $vendor . 'leaflet.css' ); ?>" data-sucursales="<?php echo esc_attr( wp_json_encode( $datos ) ); ?>">
 		<div class="agm__cuerpo">
 			<div class="agm__mapa" data-agm-mapa role="region" aria-label="Mapa de sucursales">
 				<span class="agm__skeleton" aria-hidden="true"></span>
 			</div>
+			<?php if ( ! $simple ) : ?>
 			<div class="agm__lista-caja">
 				<ul class="agm__lista" data-agm-lista>
 					<?php foreach ( $datos as $i => $s ) : ?>
@@ -82,6 +90,7 @@ function agroalfa_core_mapa_shortcode() {
 					<?php endforeach; ?>
 				</ul>
 			</div>
+			<?php endif; ?>
 		</div>
 		<div class="agm__barra" data-agm-barra aria-live="polite">
 			<strong class="agm__barra-nombre" data-agm-nombre><?php echo esc_html( $inicial['nombre'] ); ?></strong>
@@ -93,3 +102,5 @@ function agroalfa_core_mapa_shortcode() {
 	return ob_get_clean();
 }
 add_shortcode( 'agroalfa_mapa_sucursales', 'agroalfa_core_mapa_shortcode' );
+/* Variante para Contacto: solo mapa con pines; la ficha aparece al tocar un pin. */
+add_shortcode( 'agroalfa_mapa_simple', 'agroalfa_core_mapa_shortcode' );

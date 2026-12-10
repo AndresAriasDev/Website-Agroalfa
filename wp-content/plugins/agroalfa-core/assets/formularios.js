@@ -1,0 +1,144 @@
+(function () {
+	'use strict';
+
+	var CAMPOS = ['nombre', 'telefono', 'correo', 'departamento', 'mensaje'];
+	var SEGUNDOS_MODAL = 8;
+	var ICONO = '<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#e5f6ee"/><path d="M32 50V30" stroke="#009764" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M32 33C32 22 24 16 14 16c0 11 7 18 18 17z" fill="#00AD69"/><path d="M32 29c0-9 6-15 17-15 0 10-6 16-17 15z" fill="#009764"/><path d="M24 50h16" stroke="#F98E2B" stroke-width="3.5" stroke-linecap="round"/></svg>';
+
+	/* ---------- Modal ---------- */
+	var modal, temporizador, foco;
+
+	function cerrarModal() {
+		if (!modal) return;
+		clearTimeout(temporizador);
+		modal.classList.remove('is-abierto');
+		modal.hidden = true;
+		if (foco && foco.focus) foco.focus();
+	}
+
+	function abrirModal(texto) {
+		if (!modal) {
+			modal = document.createElement('div');
+			modal.className = 'afm-modal';
+			modal.hidden = true;
+			modal.innerHTML = '<div class="afm-modal__caja" role="dialog" aria-modal="true" aria-labelledby="afm-modal-txt" tabindex="-1">' +
+				'<button type="button" class="afm-modal__x" aria-label="Cerrar mensaje">&times;</button>' +
+				'<div class="afm-modal__icono">' + ICONO + '</div>' +
+				'<p class="afm-modal__txt" id="afm-modal-txt"></p>' +
+				'<span class="afm-modal__barra" aria-hidden="true"></span></div>';
+			document.body.appendChild(modal);
+			modal.addEventListener('click', function (e) {
+				if (e.target === modal || e.target.closest('.afm-modal__x')) cerrarModal();
+			});
+			document.addEventListener('keydown', function (e) {
+				if (e.key === 'Escape' && !modal.hidden) cerrarModal();
+			});
+		}
+		foco = document.activeElement;
+		modal.querySelector('.afm-modal__txt').textContent = texto;
+		var barra = modal.querySelector('.afm-modal__barra');
+		barra.style.animation = 'none';
+		void barra.offsetWidth;
+		barra.style.animation = 'afm-barra ' + SEGUNDOS_MODAL + 's linear forwards';
+		modal.hidden = false;
+		modal.classList.add('is-abierto');
+		modal.querySelector('.afm-modal__caja').focus();
+		clearTimeout(temporizador);
+		temporizador = setTimeout(cerrarModal, SEGUNDOS_MODAL * 1000);
+	}
+
+	/* ---------- Formulario ---------- */
+	function iniciar(f) {
+		var estado = f.querySelector('[data-afm-estado]');
+		var boton = f.querySelector('.afm__boton');
+		var esperas = {};
+
+		function quitarError(el) {
+			var c = el.closest('.afm__campo');
+			c.classList.remove('is-error');
+			el.removeAttribute('aria-invalid');
+			var m = c.querySelector('.afm__error');
+			if (m) m.remove();
+		}
+		function marcar(nombre, texto) {
+			var el = f.elements[nombre];
+			if (!el) return;
+			quitarError(el);
+			var c = el.closest('.afm__campo');
+			c.classList.add('is-error');
+			el.setAttribute('aria-invalid', 'true');
+			var m = document.createElement('span');
+			m.className = 'afm__error';
+			m.textContent = texto;
+			c.appendChild(m);
+		}
+		/* Devuelve el texto del error o '' si el campo es válido. */
+		function error(nombre) {
+			var el = f.elements[nombre];
+			var v = el.value.trim();
+			if (!v) return 'Este campo es obligatorio.';
+			if (nombre === 'nombre' && v.length < 3) return 'Escribe tu nombre completo.';
+			if (nombre === 'telefono' && v.replace(/\D/g, '').length < 8) return 'Escribe un teléfono válido.';
+			if (nombre === 'correo' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Escribe un correo válido.';
+			if (nombre === 'mensaje' && v.length < 5) return 'Cuéntanos en qué podemos ayudarte.';
+			return '';
+		}
+		function validar(nombre) {
+			var e = error(nombre);
+			if (e) marcar(nombre, e); else quitarError(f.elements[nombre]);
+			return !e;
+		}
+		function limpiarTodo() {
+			CAMPOS.forEach(function (n) { quitarError(f.elements[n]); });
+		}
+
+		/* Al corregir un campo con error: 1 s después de dejar de escribir se vuelve a validar de verdad. */
+		CAMPOS.forEach(function (n) {
+			var el = f.elements[n];
+			var evento = el.tagName === 'SELECT' ? 'change' : 'input';
+			el.addEventListener(evento, function () {
+				if (!el.closest('.afm__campo').classList.contains('is-error')) return;
+				clearTimeout(esperas[n]);
+				esperas[n] = setTimeout(function () { validar(n); }, evento === 'change' ? 0 : 1000);
+			});
+		});
+
+		f.addEventListener('submit', function (e) {
+			e.preventDefault();
+			estado.className = 'afm__estado';
+			estado.textContent = '';
+			var primero = null;
+			CAMPOS.forEach(function (n) {
+				if (!validar(n) && !primero) primero = f.elements[n];
+			});
+			if (primero) { primero.focus(); return; }
+
+			f.classList.add('is-enviando');
+			boton.disabled = true;
+			fetch(agroalfaForm.url, { method: 'POST', body: new FormData(f), credentials: 'same-origin' })
+				.then(function (r) { return r.json(); })
+				.then(function (r) {
+					if (r.success) {
+						limpiarTodo();
+						f.reset();
+						abrirModal(r.data.mensaje);
+					} else {
+						var d = r.data || {};
+						if (d.campos) Object.keys(d.campos).forEach(function (k) { marcar(k, d.campos[k]); });
+						estado.className = 'afm__estado is-error';
+						estado.textContent = d.mensaje || 'No se pudo enviar. Inténtalo de nuevo.';
+					}
+				})
+				.catch(function () {
+					estado.className = 'afm__estado is-error';
+					estado.textContent = 'Sin conexión. Revisa tu internet e inténtalo de nuevo.';
+				})
+				.finally(function () {
+					f.classList.remove('is-enviando');
+					boton.disabled = false;
+				});
+		});
+	}
+
+	document.querySelectorAll('[data-afm]').forEach(iniciar);
+})();
