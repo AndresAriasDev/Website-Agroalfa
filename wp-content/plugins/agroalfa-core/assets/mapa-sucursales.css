@@ -44,3 +44,16 @@
 }
 @media (prefers-reduced-motion:reduce){.agm__skeleton{animation:none}.agm-pin svg,.agm__item{transition:none}}
 .agm__tel-ico{flex:none;fill:currentColor}
+
+/* Refuerzos de especificidad frente a estilos de listas del tema/Divi */
+.agm .agm__cuerpo{height:auto;min-height:540px}
+.agm .agm__lista-caja{padding:0}
+.agm .agm__lista-caja ul.agm__lista{margin:0 !important;padding:16px 16px !important;list-style:none !important;gap:4px}
+.agm .agm__lista-caja ul.agm__lista>li{margin:0 !important;padding:0 !important;list-style:none !important;min-height:48px}
+.agm .agm__lista .agm__item{padding:6px 14px;font-size:15px}
+.agm .agm__lista .agm__item-nombre{display:block;min-width:0}
+@media (max-width:767px){
+.agm .agm__cuerpo{min-height:0}
+.agm .agm__lista-caja ul.agm__lista{padding:14px !important;gap:8px}
+.agm .agm__lista-caja ul.agm__lista>li{min-height:0}
+}
