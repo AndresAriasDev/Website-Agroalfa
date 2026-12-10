@@ -64,6 +64,34 @@
             "wrapper": {
                 "width": "50"
             }
+        },
+        {
+            "key": "field_agroalfa_latitud",
+            "label": "Latitud",
+            "name": "latitud",
+            "type": "number",
+            "required": 0,
+            "instructions": "Ejemplo: 12.136389. Ubica la sucursal en el mapa.",
+            "min": 10.5,
+            "max": 15.1,
+            "step": "any",
+            "wrapper": {
+                "width": "50"
+            }
+        },
+        {
+            "key": "field_agroalfa_longitud",
+            "label": "Longitud",
+            "name": "longitud",
+            "type": "number",
+            "required": 0,
+            "instructions": "Ejemplo: -86.251389 (en Nicaragua es negativa).",
+            "min": -87.8,
+            "max": -82.5,
+            "step": "any",
+            "wrapper": {
+                "width": "50"
+            }
         }
     ],
     "location": [
