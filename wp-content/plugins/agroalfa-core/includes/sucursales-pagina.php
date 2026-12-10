@@ -34,7 +34,7 @@ function agroalfa_core_sucursales_pagina_shortcode() {
 
 	ob_start();
 	?>
-	<div class="asp" data-asp data-leaflet-js="<?php echo esc_url( $vendor . 'leaflet.js' ); ?>" data-leaflet-css="<?php echo esc_url( $vendor . 'leaflet.css' ); ?>" data-sucursales="<?php echo esc_attr( wp_json_encode( $datos ) ); ?>">
+	<div class="asp" data-asp data-leaflet-js="<?php echo esc_url( $vendor . 'leaflet.js' ); ?>" data-leaflet-css="<?php echo esc_url( $vendor . 'leaflet.css' ); ?>" data-tiles="<?php echo esc_attr( wp_json_encode( agroalfa_core_mapa_tiles() ) ); ?>" data-sucursales="<?php echo esc_attr( wp_json_encode( $datos ) ); ?>">
 		<ul class="asp__lista">
 			<?php foreach ( $datos as $i => $s ) : ?>
 				<li>

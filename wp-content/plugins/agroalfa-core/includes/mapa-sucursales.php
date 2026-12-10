@@ -44,6 +44,21 @@ function agroalfa_core_mapa_datos() {
 	return $datos;
 }
 
+/**
+ * Proveedor de mosaicos del mapa. Por defecto OpenStreetMap; se puede cambiar
+ * con el filtro 'agroalfa_core_mapa_tiles' (por ejemplo a CARTO) sin tocar el JS.
+ */
+function agroalfa_core_mapa_tiles() {
+	return apply_filters(
+		'agroalfa_core_mapa_tiles',
+		array(
+			'url'         => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+			'attribution' => '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+			'maxZoom'     => 18,
+		)
+	);
+}
+
 function agroalfa_core_mapa_registrar_assets() {
 	$base = AGROALFA_CORE_URL . 'assets/';
 	wp_register_style( 'agroalfa-mapa', $base . 'mapa-sucursales.css', array(), filemtime( AGROALFA_CORE_DIR . 'assets/mapa-sucursales.css' ) );
@@ -73,7 +88,7 @@ function agroalfa_core_mapa_shortcode( $atts = array(), $content = "", $tag = ""
 
 	ob_start();
 	?>
-	<div class="agm<?php echo $simple ? " agm--simple" : ""; ?>" data-agm<?php echo $simple ? " data-agm-simple" : ""; ?> data-leaflet-js="<?php echo esc_url( $vendor . 'leaflet.js' ); ?>" data-leaflet-css="<?php echo esc_url( $vendor . 'leaflet.css' ); ?>" data-sucursales="<?php echo esc_attr( wp_json_encode( $datos ) ); ?>">
+	<div class="agm<?php echo $simple ? " agm--simple" : ""; ?>" data-agm<?php echo $simple ? " data-agm-simple" : ""; ?> data-leaflet-js="<?php echo esc_url( $vendor . 'leaflet.js' ); ?>" data-leaflet-css="<?php echo esc_url( $vendor . 'leaflet.css' ); ?>" data-tiles="<?php echo esc_attr( wp_json_encode( agroalfa_core_mapa_tiles() ) ); ?>" data-sucursales="<?php echo esc_attr( wp_json_encode( $datos ) ); ?>">
 		<div class="agm__cuerpo">
 			<div class="agm__mapa" data-agm-mapa role="region" aria-label="Mapa de sucursales">
 				<span class="agm__skeleton" aria-hidden="true"></span>
