@@ -35,9 +35,9 @@
 @media (max-width:767px){
 .asp{grid-template-columns:1fr;gap:14px}
 .asp__mapa-caja{display:contents}
-.asp ul.asp__lista{order:1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.asp__tarjeta{order:2;position:static;width:100%;scroll-margin-top:90px;box-shadow:0 4px 18px rgba(16,40,28,.12);border:1px solid var(--b)}
-.asp__mapa{order:3;position:relative;inset:auto;height:320px;border-radius:16px;overflow:hidden;background:#e9eeeb}
+.asp ul.asp__lista{order:3;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.asp__tarjeta{order:1;position:static;width:100%;scroll-margin-top:90px;box-shadow:0 4px 18px rgba(16,40,28,.12);border:1px solid var(--b)}
+.asp__mapa{order:2;position:relative;inset:auto;height:320px;border-radius:16px;overflow:hidden;background:#e9eeeb}
 .asp ul.asp__lista>li{min-height:48px}
 .asp__item{font-size:14px;padding:6px 12px}
 .asp__botones .asp__btn{flex:1}
