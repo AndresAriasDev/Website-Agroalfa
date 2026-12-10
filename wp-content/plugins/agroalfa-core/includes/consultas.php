@@ -326,3 +326,37 @@ add_action( 'admin_post_agroalfa_exportar_consultas', 'agroalfa_core_consulta_ex
 function agroalfa_core_csv_seguro( $v ) {
 	return preg_match( '/^[=+\-@\t\r]/', $v ) ? "'" . $v : $v;
 }
+
+/* ---------- Globito con las consultas nuevas en el menu ---------- */
+
+function agroalfa_core_consultas_nuevas() {
+	$q = new WP_Query(
+		array(
+			'post_type'      => 'consulta',
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'meta_key'       => 'estado',
+			'meta_value'     => 'nueva',
+		)
+	);
+	return (int) $q->found_posts;
+}
+
+function agroalfa_core_consultas_globito() {
+	global $menu;
+	if ( ! current_user_can( 'edit_posts' ) ) {
+		return;
+	}
+	$n = agroalfa_core_consultas_nuevas();
+	if ( ! $n ) {
+		return;
+	}
+	foreach ( $menu as $i => $item ) {
+		if ( 'edit.php?post_type=consulta' === $item[2] ) {
+			$menu[ $i ][0] .= ' <span class="awaiting-mod count-' . $n . '"><span class="pending-count" aria-hidden="true">' . number_format_i18n( $n ) . '</span><span class="screen-reader-text">' . sprintf( '%d consultas nuevas', $n ) . '</span></span>'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+			break;
+		}
+	}
+}
+add_action( 'admin_menu', 'agroalfa_core_consultas_globito', 99 );
