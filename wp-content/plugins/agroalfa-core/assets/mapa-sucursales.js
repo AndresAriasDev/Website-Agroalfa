@@ -38,9 +38,9 @@
 			datos.forEach(function (s) {
 				var icono = L.divIcon({
 					className: 'agm-pin' + (s.matriz ? ' agm-pin--matriz' : ''),
-					html: '<span></span>',
-					iconSize: [26, 26],
-					iconAnchor: [4, 26]
+					html: '<svg viewBox="0 0 28 40" width="28" height="40" aria-hidden="true"><path d="M14 0C6.3 0 0 6.2 0 13.8 0 23.6 14 40 14 40s14-16.4 14-26.2C28 6.2 21.7 0 14 0z"/><circle cx="14" cy="14" r="5.5"/></svg>',
+					iconSize: [28, 40],
+					iconAnchor: [14, 40]
 				});
 				var m = L.marker([s.lat, s.lng], { icon: icono, title: s.nombre, keyboard: true }).addTo(mapa);
 				m.on('click', function () { elegir(s.id, false); });
