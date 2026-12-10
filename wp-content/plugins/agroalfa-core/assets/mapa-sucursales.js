@@ -27,7 +27,7 @@
 
 		cargarLeaflet(raiz).then(function () {
 			var cont = raiz.querySelector('[data-agm-mapa]');
-			var mapa = L.map(cont, { scrollWheelZoom: false, attributionControl: true });
+			var mapa = L.map(cont, { scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false, attributionControl: true });
 			L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 				maxZoom: 18,
 				attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'

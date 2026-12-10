@@ -60,8 +60,6 @@ function agroalfa_core_mapa_shortcode() {
 	wp_enqueue_style( 'agroalfa-mapa' );
 	wp_enqueue_script( 'agroalfa-mapa' );
 
-	$visibles = 6;
-	$extra    = max( 0, count( $datos ) - $visibles );
 	$vendor   = AGROALFA_CORE_URL . 'assets/vendor/leaflet/';
 	$inicial  = $datos[0];
 
@@ -75,7 +73,7 @@ function agroalfa_core_mapa_shortcode() {
 			<div class="agm__lista-caja">
 				<ul class="agm__lista" data-agm-lista>
 					<?php foreach ( $datos as $i => $s ) : ?>
-						<li<?php echo $i >= $visibles ? ' class="agm__item--oculto" hidden' : ''; ?>>
+						<li>
 							<button type="button" class="agm__item<?php echo 0 === $i ? ' is-activo' : ''; ?><?php echo $s['matriz'] ? ' agm__item--matriz' : ''; ?>" data-id="<?php echo (int) $s['id']; ?>" aria-pressed="<?php echo 0 === $i ? 'true' : 'false'; ?>">
 								<span class="agm__punto" aria-hidden="true"></span>
 								<span class="agm__item-nombre"><?php echo esc_html( $s['nombre'] ); ?></span>
@@ -83,9 +81,6 @@ function agroalfa_core_mapa_shortcode() {
 						</li>
 					<?php endforeach; ?>
 				</ul>
-				<?php if ( $extra > 0 ) : ?>
-					<button type="button" class="agm__mas" data-agm-mas aria-expanded="false">+ <?php echo (int) $extra; ?> sucursales más</button>
-				<?php endif; ?>
 			</div>
 		</div>
 		<div class="agm__barra" data-agm-barra aria-live="polite">
