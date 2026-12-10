@@ -77,7 +77,13 @@
 			}
 
 			Array.prototype.forEach.call(items, function (b) {
-				b.addEventListener('click', function () { elegir(Number(b.dataset.id)); });
+				b.addEventListener('click', function () {
+					elegir(Number(b.dataset.id));
+					if (window.matchMedia('(max-width:767px)').matches) {
+						var suave = !window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+						raiz.querySelector('.asp__tarjeta').scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' });
+					}
+				});
 			});
 			elegir(datos[0].id, false);
 		}).catch(function () { raiz.classList.add('is-error'); });
