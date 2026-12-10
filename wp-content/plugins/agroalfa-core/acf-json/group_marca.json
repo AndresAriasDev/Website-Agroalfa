@@ -1,0 +1,45 @@
+{
+    "key": "group_agroalfa_marca",
+    "title": "Marca",
+    "fields": [
+        {
+            "key": "field_agroalfa_marca_logo",
+            "label": "Logo",
+            "name": "logo",
+            "type": "image",
+            "instructions": "Logo de la marca en WebP, hasta unos 400 px de ancho.",
+            "required": 0,
+            "return_format": "id",
+            "preview_size": "medium",
+            "library": "all",
+            "mime_types": "webp,png,jpg"
+        },
+        {
+            "key": "field_agroalfa_marca_destacada",
+            "label": "Destacada",
+            "name": "destacada",
+            "type": "true_false",
+            "instructions": "Mostrar esta marca en la fila de marcas del Inicio.",
+            "required": 0,
+            "default_value": 0,
+            "ui": 1
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "taxonomy",
+                "operator": "==",
+                "value": "marca"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "show_in_rest": 0
+}
