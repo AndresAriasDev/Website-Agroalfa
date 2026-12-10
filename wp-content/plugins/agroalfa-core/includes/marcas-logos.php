@@ -100,10 +100,12 @@ function agroalfa_core_marcas_css() {
 		. '.agroalfa-marcas .agroalfa-marca::marker{content:none}'
 		. '.agroalfa-marca a,.agroalfa-marca__logo{display:flex;align-items:center;justify-content:center;aspect-ratio:3/2;padding:12px;box-sizing:border-box}'
 		. '.agroalfa-marca img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}'
-		. '.agroalfa-marcas--inicio .agroalfa-marca img{filter:grayscale(1);opacity:.7;transition:filter .2s ease,opacity .2s ease}'
-		. '@media(hover:hover){.agroalfa-marcas--inicio .agroalfa-marca:hover img{filter:none;opacity:1}}'
-		. '.agroalfa-marcas--inicio .agroalfa-marca a:focus-visible img{filter:none;opacity:1}'
-		. '@media(prefers-reduced-motion:reduce){.agroalfa-marcas--inicio .agroalfa-marca img{transition:none}}'
+		. '.agroalfa-marcas--inicio .agroalfa-marca a,.agroalfa-marcas--inicio .agroalfa-marca__logo{background:#fff;border:1px solid #e3e8e5;border-radius:16px;padding:20px;transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}'
+		. '.agroalfa-marcas--inicio .agroalfa-marca img{width:auto;height:52px;max-width:100%;object-fit:contain}'
+		. '@media(min-width:768px){.agroalfa-marcas--inicio .agroalfa-marca img{height:60px}}'
+		. '@media(hover:hover){.agroalfa-marcas--inicio .agroalfa-marca a:hover{border-color:#00AD69;box-shadow:0 6px 18px rgba(16,40,28,.08);transform:translateY(-2px)}}'
+		. '.agroalfa-marcas--inicio .agroalfa-marca a:focus-visible{outline:2px solid #00AD69;outline-offset:2px}'
+		. '@media(prefers-reduced-motion:reduce){.agroalfa-marcas--inicio .agroalfa-marca a{transition:none}.agroalfa-marcas--inicio .agroalfa-marca a:hover{transform:none}}'
 		. '</style>';
 }
 add_action( 'wp_head', 'agroalfa_core_marcas_css' );
