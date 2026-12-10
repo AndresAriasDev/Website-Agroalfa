@@ -25,8 +25,8 @@
 		if (!datos.length) { return; }
 
 		cargarLeaflet(raiz).then(function () {
-			var mapa = L.map(raiz.querySelector('[data-asp-mapa]'), { scrollWheelZoom: false, zoomControl: false, dragging: !L.Browser.mobile, tap: false });
-			L.control.zoom({ position: 'bottomright', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(mapa);
+			var mapa = L.map(raiz.querySelector('[data-asp-mapa]'), AgroalfaMapa.opciones());
+			AgroalfaMapa.activar(mapa);
 			L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 				maxZoom: 18,
 				attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -48,27 +48,6 @@
 			});
 			mapa.fitBounds(puntos, { padding: [40, 40], maxZoom: 14 });
 			raiz.classList.add('is-listo');
-
-			// Zoom con Ctrl + rueda; la rueda sola sigue haciendo scroll de la página.
-			var cont = mapa.getContainer();
-			var aviso = document.createElement('div');
-			aviso.className = 'asp__aviso';
-			aviso.textContent = 'Usa Ctrl + rueda para ampliar';
-			cont.appendChild(aviso);
-			var tAviso = 0, ultimo = 0;
-			cont.addEventListener('wheel', function (e) {
-				if (e.ctrlKey || e.metaKey) {
-					e.preventDefault();
-					var ahora = Date.now();
-					if (ahora - ultimo < 200) { return; }
-					ultimo = ahora;
-					mapa.setZoomAround(mapa.mouseEventToContainerPoint(e), mapa.getZoom() + (e.deltaY < 0 ? 1 : -1));
-				} else {
-					aviso.classList.add('is-visible');
-					clearTimeout(tAviso);
-					tAviso = setTimeout(function () { aviso.classList.remove('is-visible'); }, 1200);
-				}
-			}, { passive: false });
 
 			var nombre = raiz.querySelector('[data-asp-nombre]');
 			var dir = raiz.querySelector('[data-asp-dir]');

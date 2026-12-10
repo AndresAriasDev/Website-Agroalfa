@@ -43,7 +43,4 @@
 .asp__botones .asp__btn{flex:1}
 }
 @media (prefers-reduced-motion:reduce){.asp__skeleton{animation:none}.asp-pin svg,.asp__item,.asp__btn{transition:none}}
-.asp__aviso{position:absolute;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;background:rgba(16,40,28,.45);color:#fff;font-size:16px;font-weight:600;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
-.asp__aviso.is-visible{opacity:1}
 .asp .leaflet-bottom.leaflet-right{margin:0 6px 14px 0}
-@media (max-width:767px){.asp__aviso{display:none}}

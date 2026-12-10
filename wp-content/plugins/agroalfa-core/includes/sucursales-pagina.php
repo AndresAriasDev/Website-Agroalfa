@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function agroalfa_core_sucursales_pagina_assets() {
 	$base = AGROALFA_CORE_URL . 'assets/';
 	wp_register_style( 'agroalfa-sucursales', $base . 'sucursales-pagina.css', array(), filemtime( AGROALFA_CORE_DIR . 'assets/sucursales-pagina.css' ) );
-	wp_register_script( 'agroalfa-sucursales', $base . 'sucursales-pagina.js', array(), filemtime( AGROALFA_CORE_DIR . 'assets/sucursales-pagina.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	wp_register_script( 'agroalfa-sucursales', $base . 'sucursales-pagina.js', array( 'agroalfa-mapa-comun' ), filemtime( AGROALFA_CORE_DIR . 'assets/sucursales-pagina.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 }
 add_action( 'wp_enqueue_scripts', 'agroalfa_core_sucursales_pagina_assets' );
 
