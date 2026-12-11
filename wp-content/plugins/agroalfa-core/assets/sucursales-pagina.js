@@ -19,6 +19,15 @@
 		return carga;
 	}
 
+	// iPhone, iPad (incluido iPadOS que se presenta como Mac): Apple Maps. Resto: Google Maps.
+	function esIOS() {
+		return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+	}
+	function urlRuta(s) {
+		if (esIOS()) { return 'https://maps.apple.com/?daddr=' + s.lat + ',' + s.lng + '&dirflg=d'; }
+		return 'https://www.google.com/maps/dir/?api=1&destination=' + s.lat + ',' + s.lng;
+	}
+
 	function iniciar(raiz) {
 		var datos;
 		try { datos = JSON.parse(raiz.dataset.sucursales); } catch (e) { return; }
@@ -59,7 +68,7 @@
 				nombre.textContent = s.nombre;
 				dir.textContent = s.direccion;
 				telnum.textContent = s.telefono;
-				ruta.href = 'https://www.google.com/maps/dir/?api=1&destination=' + s.lat + ',' + s.lng;
+				ruta.href = urlRuta(s);
 				llamar.href = 'tel:+505' + s.tel;
 				Array.prototype.forEach.call(items, function (b) {
 					var on = Number(b.dataset.id) === id;
