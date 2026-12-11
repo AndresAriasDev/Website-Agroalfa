@@ -48,6 +48,7 @@ function agroalfa_core_load_includes() {
 	require_once AGROALFA_CORE_DIR . 'includes/sucursales-pagina.php';
 	require_once AGROALFA_CORE_DIR . 'includes/marcas-logos.php';
 	require_once AGROALFA_CORE_DIR . 'includes/catalogo-productos.php';
+	require_once AGROALFA_CORE_DIR . 'includes/presentaciones.php';
 	require_once AGROALFA_CORE_DIR . 'includes/consultas.php';
 	require_once AGROALFA_CORE_DIR . 'includes/formularios-ajustes.php';
 	require_once AGROALFA_CORE_DIR . 'includes/formularios.php';
