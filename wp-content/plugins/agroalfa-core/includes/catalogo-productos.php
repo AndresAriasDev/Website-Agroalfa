@@ -141,11 +141,14 @@ function agroalfa_core_catalogo_tarjeta( $id, $ajustes ) {
 	$enlace  = '';
 	$ts      = get_the_terms( $id, 'familia' );
 	if ( $ts && ! is_wp_error( $ts ) ) {
+		// Una sola etiqueta: el termino mas profundo (subfamilia); a igual nivel, el primero.
 		$elegido = $ts[0];
+		$mejor   = -1;
 		foreach ( $ts as $t ) {
-			if ( $t->parent ) {
+			$nivel = count( get_ancestors( $t->term_id, 'familia', 'taxonomy' ) );
+			if ( $nivel > $mejor ) {
+				$mejor   = $nivel;
 				$elegido = $t;
-				break;
 			}
 		}
 		$familia = $elegido->name;
