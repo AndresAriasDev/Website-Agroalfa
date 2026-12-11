@@ -56,6 +56,7 @@
 		api.set('pp', pp);
 		api.set('base', raiz.dataset.base);
 		if (raiz.dataset.baseFam) { api.set('bf', raiz.dataset.baseFam); }
+		if (raiz.dataset.baseCul) { api.set('bc', raiz.dataset.baseCul); }
 		var id = ++pendiente;
 		skeleton();
 		fetch(raiz.dataset.ajax + '?' + api.toString(), { credentials: 'same-origin' })
