@@ -225,22 +225,9 @@ function agroalfa_core_catalogo_paginacion( $total_paginas, $f, $base ) {
 	return $html . '</ul>';
 }
 
-/** Estado vacio: mensaje amable con los filtros activos y salidas claras. */
+/** Estado vacio: icono, titulo y boton para limpiar filtros. */
 function agroalfa_core_catalogo_vacio( $f, $ajustes ) {
-	$nombres = array();
-	foreach ( array( 'familia', 'cultivo' ) as $tax ) {
-		foreach ( $f[ $tax ] as $slug ) {
-			$t = get_term_by( 'slug', $slug, $tax );
-			if ( $t ) {
-				$nombres[] = '<strong>' . esc_html( $t->name ) . '</strong>';
-			}
-		}
-	}
-	if ( $nombres ) {
-		$texto = 'Probaste con ' . implode( ', ', $nombres ) . '. Quitá alguno de los filtros o limpialos para ver todo el catálogo.';
-	} else {
-		$texto = 'Todavía no hay productos para mostrar. Volvé a visitarnos pronto.';
-	}
+	$hay_filtros = ! empty( $f['familia'] ) || ! empty( $f['cultivo'] );
 	ob_start();
 	?>
 	<li class="apr__vacio">
@@ -248,12 +235,10 @@ function agroalfa_core_catalogo_vacio( $f, $ajustes ) {
 			<svg viewBox="0 0 24 24" width="34" height="34"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8.5 11h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 		</span>
 		<h3 class="apr__vacio-titulo"><?php echo esc_html( $ajustes['texto_vacio'] ); ?></h3>
-		<p class="apr__vacio-texto"><?php echo wp_kses( $texto, array( 'strong' => array() ) ); ?></p>
 		<div class="apr__vacio-acciones">
-			<?php if ( $nombres ) : ?>
+			<?php if ( $hay_filtros ) : ?>
 				<button type="button" class="apr__btn apr__btn--vacio" data-apr-limpiar-vacio><?php echo esc_html( $ajustes['texto_limpiar'] ); ?></button>
 			<?php endif; ?>
-			<a class="apr__vacio-enlace" href="<?php echo esc_url( home_url( $ajustes['url_asesoria'] ) ); ?>"><?php echo esc_html( $ajustes['texto_asesoria'] ); ?></a>
 		</div>
 	</li>
 	<?php
