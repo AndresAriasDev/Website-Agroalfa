@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Catalogo de productos (issue #9).
- * Shortcode: [agroalfa_productos]  (opcional: por_pagina="9" orden="recientes|nombre")
+ * Shortcode: [agroalfa_productos]  (opcional: por_pagina="12" orden="recientes|nombre")
  *
  * - Filtro por familia (categoria) y cultivo, con contadores y "Limpiar filtros".
  * - Funciona sin JavaScript (GET con la URL compartible) y mejora con AJAX.
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function agroalfa_core_catalogo_ajustes_defecto() {
 	return array(
-		'por_pagina'       => 9,
+		'por_pagina'       => 12,
 		'orden'            => 'recientes', // recientes | nombre
 		'titulo_familia'   => 'Categoría',
 		'titulo_cultivo'   => 'Cultivo',

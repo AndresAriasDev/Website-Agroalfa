@@ -10,7 +10,7 @@
 	var orden = raiz.querySelector('[data-apr-orden]');
 	var limpiar = raiz.querySelector('[data-apr-limpiar]');
 	var abrir = raiz.querySelector('[data-apr-abrir]');
-	var pp = parseInt(raiz.dataset.pp, 10) || 9;
+	var pp = parseInt(raiz.dataset.pp, 10) || 12;
 	var ordenDefecto = raiz.dataset.ordenDefecto || 'recientes';
 	var pendiente = 0;
 	var temporizador;
