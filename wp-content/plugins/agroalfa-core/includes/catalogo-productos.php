@@ -171,7 +171,7 @@ function agroalfa_core_catalogo_tarjeta( $id, $ajustes ) {
 		<div class="apr__cuerpo">
 			<?php if ( $familia ) : ?>
 				<?php if ( $enlace ) : ?>
-					<a class="apr__etiqueta" href="<?php echo esc_url( $enlace ); ?>"><?php echo esc_html( $familia ); ?></a>
+					<a class="apr__etiqueta" href="<?php echo esc_url( $enlace ); ?>" title="<?php echo esc_attr( $familia ); ?>"><?php echo esc_html( $familia ); ?></a>
 				<?php else : ?>
 					<span class="apr__etiqueta"><?php echo esc_html( $familia ); ?></span>
 				<?php endif; ?>

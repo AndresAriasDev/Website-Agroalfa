@@ -78,3 +78,15 @@
 .apr .apr__btn.apr__btn--vacio{width:100%}
 .apr__btn{min-height:44px;font-size:14px}
 }
+@media (max-width:600px){
+.apr ul.apr__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.apr ul.apr__grid>li.apr__tarjeta{padding:8px !important;gap:8px;border-radius:16px}
+.apr__media{border-radius:12px}
+.apr__cuerpo{padding:12px 10px 10px;gap:6px;border-radius:12px;min-width:0}
+.apr__etiqueta{display:block;max-width:100%;padding:6px 9px;font-size:9px;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apr__nombre{margin-top:2px;font-size:16px;line-height:1.2}
+.apr__present{font-size:13px}
+.apr .apr__btn,.apr .apr__btn:visited{min-height:36px;padding:0 10px;font-size:14px}
+.apr__sk{padding:8px;gap:8px;border-radius:16px}
+.apr ul.apr__paginas{margin-top:24px !important;gap:6px}
+}
