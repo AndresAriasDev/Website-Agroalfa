@@ -28,18 +28,17 @@
 .apr__orden select{min-height:44px;padding:0 36px 0 16px;border:1px solid var(--b);border-radius:10px;background:#fff;color:inherit;font:inherit;font-size:14px;cursor:pointer}
 .apr ul.apr__grid{list-style:none !important;margin:0 !important;padding:0 !important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;transition:opacity .15s}
 .apr ul.apr__grid>li{list-style:none !important;margin:0 !important;padding:0 !important}
-.apr__tarjeta{display:flex;flex-direction:column;border:1px solid var(--b);border-radius:16px;background:#fff;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.apr__tarjeta{display:flex;flex-direction:column;gap:10px;height:100%;padding:12px;border:1px solid #e6ebee;border-radius:24px;background:var(--f);transition:box-shadow .2s,transform .2s}
 .apr__tarjeta:hover{box-shadow:0 10px 26px rgba(16,40,28,.12);transform:translateY(-2px)}
-.apr__media{position:relative;display:block;aspect-ratio:1/1;background:var(--f)}
-.apr__media img{width:100%;height:100%;object-fit:contain;padding:14px;display:block}
-.apr__etiqueta{position:absolute;top:10px;left:10px;max-width:calc(100% - 20px);padding:4px 10px;border-radius:999px;background:#fff;color:var(--vo);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.3}
-.apr__cuerpo{display:flex;flex-direction:column;gap:4px;padding:16px;flex:1}
-.apr__marca{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
-.apr__nombre{margin:0;font-size:18px;line-height:1.25}
-.apr__present{font-size:13px;opacity:.7}
-.apr__btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:auto;padding:0 20px;border-radius:999px;background:var(--n);color:#000;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;transition:filter .15s}
-.apr__cuerpo .apr__btn{margin-top:14px}
-.apr__btn:hover{filter:brightness(.95)}
+.apr__media{position:relative;display:block;flex:none;aspect-ratio:1/1;overflow:hidden;border-radius:16px}
+.apr__media img{position:absolute;inset:0;width:100% !important;height:100% !important;max-width:none;object-fit:contain;object-position:center;padding:8px;display:block}
+.apr__cuerpo{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1;padding:18px 16px 16px;border-radius:16px;background:#fff}
+.apr__etiqueta{display:inline-block;max-width:100%;padding:8px 14px;border-radius:999px;background:#e5f6ee;color:var(--vo);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;line-height:1.2}
+.apr__nombre{margin:4px 0 0;width:100%;font-size:22px;line-height:1.25;font-weight:600;color:#434a50;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;min-height:2.5em}
+.apr__present{font-size:15px;line-height:1.3;color:#7a848b;min-height:1.3em}
+.apr__btn{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:auto;padding:0 20px;border-radius:999px;background:linear-gradient(180deg,#f29a3c,#e58a26);color:#fff;font-size:17px;font-weight:800;text-decoration:none;transition:filter .15s}
+.apr__cuerpo .apr__btn{margin-top:auto}
+.apr__btn:hover{filter:brightness(.95);color:#fff}
 .apr__vacio{grid-column:1/-1;padding:48px 16px;text-align:center;border:1px dashed var(--b);border-radius:16px}
 .apr ul.apr__paginas{list-style:none !important;margin:32px 0 0 !important;padding:0 !important;display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
 .apr ul.apr__paginas>li{list-style:none !important;margin:0 !important;padding:0 !important}
@@ -47,12 +46,12 @@
 a.apr__pag:hover{border-color:var(--v)}
 .apr__pag.is-actual{background:var(--v);border-color:var(--v);color:#fff}
 /* Skeleton: reserva el mismo espacio que una tarjeta real */
-.apr__sk{border:1px solid var(--b);border-radius:16px;background:#fff;overflow:hidden}
+.apr__sk{display:flex;flex-direction:column;gap:10px;height:100%;padding:12px;border:1px solid #e6ebee;border-radius:24px;background:var(--f)}
 .apr__sk i{display:block;background:linear-gradient(100deg,#e9eeeb 30%,#f4f7f5 50%,#e9eeeb 70%) 0 0/200% 100%;animation:apr-brillo 1.4s linear infinite}
-.apr__sk i:nth-child(1){aspect-ratio:1/1}
-.apr__sk i:nth-child(2){height:12px;width:40%;margin:16px 16px 0;border-radius:6px}
-.apr__sk i:nth-child(3){height:20px;width:75%;margin:10px 16px 0;border-radius:6px}
-.apr__sk i:nth-child(4){height:44px;margin:18px 16px 16px;border-radius:999px}
+.apr__sk i:nth-child(1){aspect-ratio:1/1;border-radius:16px}
+.apr__sk i:nth-child(2){height:32px;width:50%;margin:10px 16px 0;border-radius:999px}
+.apr__sk i:nth-child(3){height:44px;margin:0 16px;border-radius:8px}
+.apr__sk i:nth-child(4){height:48px;margin:8px 16px 16px;border-radius:999px}
 @keyframes apr-brillo{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.apr__sk i{animation:none}.apr__tarjeta{transition:none}.apr__tarjeta:hover{transform:none}}
 @media (max-width:1024px){.apr{grid-template-columns:220px minmax(0,1fr);gap:24px}.apr ul.apr__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -64,7 +63,9 @@ a.apr__pag:hover{border-color:var(--v)}
 .apr__barra{flex-direction:column;align-items:stretch;gap:10px}
 .apr__orden select{width:100%}
 .apr ul.apr__grid{gap:12px}
+.apr__tarjeta{padding:8px;border-radius:18px}
 .apr__cuerpo{padding:12px}
 .apr__nombre{font-size:16px}
-.apr__btn{padding:0 12px;font-size:12px}
+.apr__etiqueta{font-size:10px;padding:6px 10px}
+.apr__btn{min-height:44px;font-size:14px}
 }

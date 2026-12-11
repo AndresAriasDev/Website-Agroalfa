@@ -23,7 +23,7 @@ function agroalfa_core_catalogo_ajustes_defecto() {
 		'titulo_familia'   => 'Categoría',
 		'titulo_cultivo'   => 'Cultivo',
 		'texto_limpiar'    => 'Limpiar filtros',
-		'texto_boton'      => 'Ver detalle',
+		'texto_boton'      => 'Ver detalles',
 		'texto_filtros'    => 'Filtros',
 		'texto_vacio'      => 'No encontramos productos con esos filtros.',
 	);
@@ -155,15 +155,12 @@ function agroalfa_core_catalogo_tarjeta( $id, $ajustes ) {
 	<li class="apr__tarjeta">
 		<a class="apr__media" href="<?php echo esc_url( get_permalink( $id ) ); ?>" tabindex="-1" aria-hidden="true">
 			<?php echo $img ? $img : '<span class="apr__sin-imagen"></span>'; // phpcs:ignore WordPress.Security.EscapeOutput ?>
-			<?php if ( $familia ) : ?><span class="apr__etiqueta"><?php echo esc_html( $familia ); ?></span><?php endif; ?>
 		</a>
 		<div class="apr__cuerpo">
-			<?php if ( $marca ) : ?><span class="apr__marca"><?php echo esc_html( $marca ); ?></span><?php endif; ?>
+			<?php if ( $familia ) : ?><span class="apr__etiqueta"><?php echo esc_html( $familia ); ?></span><?php endif; ?>
 			<h3 class="apr__nombre"><?php echo esc_html( get_the_title( $id ) ); ?></h3>
 			<?php if ( $present ) : ?><span class="apr__present"><?php echo esc_html( $present ); ?></span><?php endif; ?>
-			<a class="apr__btn" href="<?php echo esc_url( get_permalink( $id ) ); ?>"><?php echo esc_html( $ajustes['texto_boton'] ); ?>
-				<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-			</a>
+			<a class="apr__btn" href="<?php echo esc_url( get_permalink( $id ) ); ?>"><?php echo esc_html( $ajustes['texto_boton'] ); ?></a>
 		</div>
 	</li>
 	<?php
