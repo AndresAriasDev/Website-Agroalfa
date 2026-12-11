@@ -29,10 +29,7 @@
 			var cont = raiz.querySelector('[data-agm-mapa]');
 			var mapa = L.map(cont, Object.assign(AgroalfaMapa.opciones(), { attributionControl: true }));
 			AgroalfaMapa.activar(mapa);
-			L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-				maxZoom: 18,
-				attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-			}).addTo(mapa);
+			AgroalfaMapa.capaBase(mapa, raiz);
 
 			var marcadores = {};
 			var puntos = [];

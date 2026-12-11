@@ -7,6 +7,19 @@
 		opciones: function () {
 			return { scrollWheelZoom: false, zoomControl: false, dragging: !L.Browser.mobile, tap: false };
 		},
+		// Capa base de mosaicos. La configuración llega en data-tiles (filtrable desde PHP).
+		// referrerPolicy fuerza el envío del Referer (OSM bloquea peticiones sin él),
+		// aunque el servidor mande Referrer-Policy: no-referrer.
+		capaBase: function (mapa, raiz) {
+			var cfg = {};
+			try { cfg = JSON.parse(raiz.dataset.tiles || '{}'); } catch (e) {}
+			L.tileLayer(cfg.url || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+				maxZoom: cfg.maxZoom || 18,
+				subdomains: cfg.subdomains || 'abc',
+				attribution: cfg.attribution || '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+				referrerPolicy: 'strict-origin-when-cross-origin'
+			}).addTo(mapa);
+		},
 		activar: function (mapa) {
 			L.control.zoom({ position: 'bottomright', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(mapa);
 			var cont = mapa.getContainer();
