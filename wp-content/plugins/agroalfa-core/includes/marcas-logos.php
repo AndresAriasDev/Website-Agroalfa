@@ -7,14 +7,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Logos de marcas (issue #13).
  * Shortcodes:
  *  [agroalfa_marcas]         Todas las marcas con productos (pagina de marcas).
- *  [agroalfa_marcas_inicio]  Solo marcas "Destacada" (max. 6), sin boton: el boton "Ver todas" se arma en Divi.
- * Solo salen marcas con logo. La pagina de marcas exige productos (hide_empty); la fila del Inicio no.
+ *  [agroalfa_marcas_inicio]  Carrusel con TODAS las marcas con logo (flechas, puntos en movil, deslizable y autoplay),
+ *                            sin boton: el boton "Ver todas" se arma en Divi.
+ * Solo salen marcas con logo. La pagina de marcas exige productos (hide_empty); el carrusel del Inicio no.
  */
 
 function agroalfa_core_marcas_html( $solo_destacadas, $url_todas = '' ) {
 	$args = array(
 		'taxonomy'   => 'marca',
-		// En el Inicio se muestran las destacadas aunque aun no tengan productos.
+		// En el carrusel del Inicio salen todas las marcas con logo, aunque aun no tengan productos.
 		'hide_empty' => ! $solo_destacadas,
 		'orderby'    => 'name',
 		'order'      => 'ASC',
@@ -26,13 +27,6 @@ function agroalfa_core_marcas_html( $solo_destacadas, $url_todas = '' ) {
 			),
 		),
 	);
-	if ( $solo_destacadas ) {
-		$args['meta_query'][] = array(
-			'key'   => 'destacada',
-			'value' => '1',
-		);
-		$args['number'] = 6; // La fila del Inicio muestra maximo 6 logos.
-	}
 
 	$terminos = get_terms( $args );
 	if ( is_wp_error( $terminos ) || empty( $terminos ) ) {
@@ -68,8 +62,27 @@ function agroalfa_core_marcas_html( $solo_destacadas, $url_todas = '' ) {
 		return '';
 	}
 
+	if ( $solo_destacadas ) {
+		return agroalfa_core_marcas_carrusel( $items );
+	}
+
 	$html  = '<div class="agroalfa-marcas' . ( $solo_destacadas ? ' agroalfa-marcas--inicio' : '' ) . '"><ul class="agroalfa-marcas__lista">' . $items . '</ul>';
 	return $html . '</div>';
+}
+
+/** Carrusel de marcas del Inicio. */
+function agroalfa_core_marcas_carrusel( $items ) {
+	wp_enqueue_style( 'agroalfa-marcas-carrusel', AGROALFA_CORE_URL . 'assets/marcas-carrusel.css', array(), filemtime( AGROALFA_CORE_DIR . 'assets/marcas-carrusel.css' ) );
+	wp_enqueue_script( 'agroalfa-marcas-carrusel', AGROALFA_CORE_URL . 'assets/marcas-carrusel.js', array(), filemtime( AGROALFA_CORE_DIR . 'assets/marcas-carrusel.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	$chevron = function ( $d ) {
+		return '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="' . $d . '" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+	};
+	return '<div class="aa-mc" data-aa-mc role="region" aria-roledescription="carrusel" aria-label="Marcas">'
+		. '<button type="button" class="aa-mc__flecha aa-mc__flecha--prev" data-mc-prev aria-label="Anterior" hidden>' . $chevron( 'M15 5l-7 7 7 7' ) . '</button>'
+		. '<ul class="aa-mc__pista agroalfa-marcas__lista" data-mc-pista>' . $items . '</ul>'
+		. '<button type="button" class="aa-mc__flecha aa-mc__flecha--next" data-mc-next aria-label="Siguiente" hidden>' . $chevron( 'M9 5l7 7-7 7' ) . '</button>'
+		. '<div class="aa-mc__puntos" data-mc-puntos></div>'
+		. '</div>';
 }
 
 function agroalfa_core_shortcode_marcas() {
