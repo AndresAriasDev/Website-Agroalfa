@@ -291,12 +291,14 @@ function agroalfa_core_catalogo_shortcode( $atts ) {
 	ob_start();
 	?>
 	<div class="apr" data-apr data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-pp="<?php echo (int) $pp; ?>" data-base="<?php echo esc_url( $base ); ?>" data-orden-defecto="<?php echo esc_attr( $ajustes['orden'] ); ?>">
-		<button type="button" class="apr__abrir" data-apr-abrir aria-expanded="false" aria-controls="apr-filtros">
-			<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-			<?php echo esc_html( $ajustes['texto_filtros'] ); ?>
-		</button>
+		<div class="apr__overlay" data-apr-overlay></div>
 
 		<form class="apr__filtros" id="apr-filtros" method="get" action="<?php echo esc_url( $base ); ?>" data-apr-form>
+			<div class="apr__cab">
+				<span class="apr__cab-titulo"><?php echo esc_html( $ajustes['texto_filtros'] ); ?></span>
+				<button type="button" class="apr__cerrar" data-apr-cerrar aria-label="Cerrar filtros"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+			</div>
+			<div class="apr__scroll">
 			<?php if ( $terminos['familia'] ) : ?>
 				<div class="apr__grupo" role="group" aria-label="<?php echo esc_attr( $ajustes['titulo_familia'] ); ?>">
 					<span class="apr__titulo"><?php echo esc_html( $ajustes['titulo_familia'] ); ?></span>
@@ -327,10 +329,19 @@ function agroalfa_core_catalogo_shortcode( $atts ) {
 
 			<a class="apr__limpiar<?php echo $hay_filtros ? '' : ' is-oculto'; ?>" data-apr-limpiar href="<?php echo esc_url( $base ); ?>"><?php echo esc_html( $ajustes['texto_limpiar'] ); ?></a>
 			<noscript><button type="submit" class="apr__btn apr__btn--aplicar">Aplicar</button></noscript>
+			</div>
+			<div class="apr__pie">
+				<button type="button" class="apr__btn apr__btn--pie" data-apr-aplicar>Ver <span data-apr-total><?php echo (int) $res['total']; ?></span> <span data-apr-total-txt><?php echo 1 === (int) $res['total'] ? 'producto' : 'productos'; ?></span></button>
+			</div>
 		</form>
 
 		<div class="apr__resultados">
 			<div class="apr__barra">
+				<button type="button" class="apr__abrir" data-apr-abrir aria-expanded="false" aria-controls="apr-filtros">
+					<svg class="apr__i-filtro" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+					<svg class="apr__i-cerrar" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+					<span data-apr-abrir-txt data-txt-abrir="<?php echo esc_attr( $ajustes['texto_filtros'] ); ?>"><?php echo esc_html( $ajustes['texto_filtros'] ); ?></span>
+				</button>
 				<p class="apr__resumen" data-apr-resumen aria-live="polite"><?php echo wp_kses( $res['resumen'], array( 'strong' => array() ) ); ?></p>
 				<label class="apr__orden">
 					<span class="screen-reader-text">Ordenar por</span>

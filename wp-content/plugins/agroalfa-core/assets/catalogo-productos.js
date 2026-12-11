@@ -10,6 +10,12 @@
 	var orden = raiz.querySelector('[data-apr-orden]');
 	var limpiar = raiz.querySelector('[data-apr-limpiar]');
 	var abrir = raiz.querySelector('[data-apr-abrir]');
+	var abrirTxt = raiz.querySelector('[data-apr-abrir-txt]');
+	var overlay = raiz.querySelector('[data-apr-overlay]');
+	var cerrar = raiz.querySelector('[data-apr-cerrar]');
+	var aplicar = raiz.querySelector('[data-apr-aplicar]');
+	var totalEl = raiz.querySelector('[data-apr-total]');
+	var totalTxt = raiz.querySelector('[data-apr-total-txt]');
 	var pp = parseInt(raiz.dataset.pp, 10) || 12;
 	var ordenDefecto = raiz.dataset.ordenDefecto || 'recientes';
 	var pendiente = 0;
@@ -59,6 +65,8 @@
 				grid.removeAttribute('aria-busy');
 				pag.innerHTML = d.paginacion;
 				resumen.innerHTML = d.resumen;
+				if (totalEl) { totalEl.textContent = d.total; }
+				if (totalTxt) { totalTxt.textContent = d.total === 1 ? 'producto' : 'productos'; }
 				Array.prototype.forEach.call(raiz.querySelectorAll('[data-cuenta]'), function (el) {
 					var k = el.dataset.cuenta.split(':');
 					el.textContent = (d.contadores[k[0]] && d.contadores[k[0]][k[1]]) || 0;
@@ -112,10 +120,27 @@
 		cargar({ familia: marcados('fam'), cultivo: marcados('cul'), orden: orden ? orden.value : ordenDefecto, pagina: parseInt(p.get('pag'), 10) || 1 }, false);
 	});
 
-	if (abrir) {
-		abrir.addEventListener('click', function () {
-			var a = raiz.classList.toggle('is-abierto');
-			abrir.setAttribute('aria-expanded', a ? 'true' : 'false');
-		});
+	var movil = window.matchMedia('(max-width: 767px)');
+
+	function abrirPanel(si) {
+		raiz.classList.toggle('is-abierto', si);
+		document.documentElement.classList.toggle('apr-bloqueado', si);
+		if (abrir) { abrir.setAttribute('aria-expanded', si ? 'true' : 'false'); }
+		if (abrirTxt) { abrirTxt.textContent = si ? 'Cerrar' : abrirTxt.dataset.txtAbrir; }
+		if (si && cerrar) { cerrar.focus(); }
+		if (!si && abrir && movil.matches) { abrir.focus(); }
 	}
+
+	if (abrir) {
+		abrir.addEventListener('click', function () { abrirPanel(!raiz.classList.contains('is-abierto')); });
+	}
+	[overlay, cerrar, aplicar].forEach(function (el) {
+		if (el) { el.addEventListener('click', function () { abrirPanel(false); }); }
+	});
+	document.addEventListener('keydown', function (ev) {
+		if (ev.key === 'Escape' && raiz.classList.contains('is-abierto')) { abrirPanel(false); }
+	});
+	window.addEventListener('resize', function () {
+		if (!movil.matches && raiz.classList.contains('is-abierto')) { abrirPanel(false); }
+	});
 })();
