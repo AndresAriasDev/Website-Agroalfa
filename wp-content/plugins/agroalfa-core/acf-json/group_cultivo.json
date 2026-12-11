@@ -1,0 +1,35 @@
+{
+    "key": "group_agroalfa_cultivo",
+    "title": "Cultivo",
+    "fields": [
+        {
+            "key": "field_agroalfa_cultivo_imagen",
+            "label": "Imagen destacada",
+            "name": "imagen_fondo",
+            "type": "image",
+            "instructions": "Foto del cultivo para el fondo de la cabecera de su página. Horizontal, en WebP, de unos 1920 px de ancho.",
+            "required": 0,
+            "return_format": "id",
+            "preview_size": "medium",
+            "library": "all",
+            "mime_types": "webp,jpg,png"
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "taxonomy",
+                "operator": "==",
+                "value": "cultivo"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "show_in_rest": 0
+}
