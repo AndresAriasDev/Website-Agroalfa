@@ -1,4 +1,4 @@
-.aa-mc{--g:16px;--ancho:190px;--v:#00AD69;position:relative;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.aa-mc{--g:16px;--ancho:190px;--v:#00AD69;--borde:56px;position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--borde),#000 calc(100% - var(--borde)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--borde),#000 calc(100% - var(--borde)),transparent 100%);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .aa-mc.is-arrastrando{cursor:grabbing}
 .aa-mc *{box-sizing:border-box}
 .aa-mc .aa-mc__cinta{display:flex;flex-direction:column;gap:var(--g);}
@@ -10,7 +10,7 @@
 .aa-mc .agroalfa-marca a:focus-visible{outline:2px solid var(--v);outline-offset:-2px}
 @media(min-width:768px){.aa-mc .agroalfa-marca img{height:60px}}
 @media(max-width:600px){
-.aa-mc{--g:12px;--ancho:140px}
+.aa-mc{--g:12px;--ancho:140px;--borde:32px}
 .aa-mc .agroalfa-marca a,.aa-mc .agroalfa-marca__logo{padding:14px}
 .aa-mc .agroalfa-marca img{height:44px}
 }
