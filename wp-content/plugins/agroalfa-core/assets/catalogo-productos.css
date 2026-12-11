@@ -28,17 +28,16 @@
 .apr__orden select{min-height:44px;padding:0 36px 0 16px;border:1px solid var(--b);border-radius:10px;background:#fff;color:inherit;font:inherit;font-size:14px;cursor:pointer}
 .apr ul.apr__grid{list-style:none !important;margin:0 !important;padding:0 !important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;transition:opacity .15s}
 .apr ul.apr__grid>li{list-style:none !important;margin:0 !important;padding:0 !important}
-.apr__tarjeta{display:flex;flex-direction:column;gap:10px;height:100%;padding:12px;border:1px solid #e6ebee;border-radius:24px;background:var(--f);transition:box-shadow .2s,transform .2s}
+.apr ul.apr__grid>li.apr__tarjeta{display:flex;flex-direction:column;gap:14px;height:100%;padding:16px !important;border:0;border-radius:24px;background:var(--f);transition:box-shadow .2s,transform .2s}
 .apr__tarjeta:hover{box-shadow:0 10px 26px rgba(16,40,28,.12);transform:translateY(-2px)}
-.apr__media{position:relative;display:block;flex:none;aspect-ratio:1/1;overflow:hidden;border-radius:16px}
-.apr__media img{position:absolute;inset:0;width:100% !important;height:100% !important;max-width:none;object-fit:contain;object-position:center;padding:8px;display:block}
-.apr__cuerpo{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1;padding:18px 16px 16px;border-radius:16px;background:#fff}
-.apr__etiqueta{display:inline-block;max-width:100%;padding:8px 14px;border-radius:999px;background:#e5f6ee;color:var(--vo);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;line-height:1.2}
-.apr__nombre{margin:4px 0 0;width:100%;font-size:22px;line-height:1.25;font-weight:600;color:#434a50;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;min-height:2.5em}
-.apr__present{font-size:15px;line-height:1.3;color:#7a848b;min-height:1.3em}
-.apr__btn{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:auto;padding:0 20px;border-radius:999px;background:linear-gradient(180deg,#f29a3c,#e58a26);color:#fff;font-size:17px;font-weight:800;text-decoration:none;transition:filter .15s}
-.apr__cuerpo .apr__btn{margin-top:auto}
-.apr__btn:hover{filter:brightness(.95);color:#fff}
+.apr__media{position:relative;display:block;flex:none;aspect-ratio:1/1;background:none}
+.apr__media img{position:absolute;inset:0;width:100% !important;height:100% !important;max-width:none;object-fit:contain;object-position:center;padding:0;display:block;background:none}
+.apr__cuerpo{display:flex;flex-direction:column;align-items:flex-start;gap:10px;flex:1;padding:20px 16px 16px;border-radius:16px;background:#fff}
+.apr__etiqueta{display:inline-block;max-width:100%;padding:11px 18px;border-radius:999px;background:#e8f5ef;color:var(--vo);font-size:11px;font-weight:500;letter-spacing:.03em;text-transform:uppercase;line-height:1}
+.apr__nombre{margin:4px 0 0;width:100%;font-size:24px;line-height:1.15;font-weight:400;color:#3a3a3a;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;min-height:2.3em}
+.apr__present{font-size:15px;line-height:1.3;color:#7d7d7d;min-height:1.3em}
+.apr .apr__btn,.apr .apr__btn:visited{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:auto;padding:0 20px;border-radius:999px;background:linear-gradient(90deg,#f0922f,#e8a02f);color:#fff !important;font-size:17px;font-weight:700;letter-spacing:0;text-transform:none;text-decoration:none;transition:filter .15s}
+.apr .apr__btn:hover{filter:brightness(.95);color:#fff !important}
 .apr__vacio{grid-column:1/-1;padding:48px 16px;text-align:center;border:1px dashed var(--b);border-radius:16px}
 .apr ul.apr__paginas{list-style:none !important;margin:32px 0 0 !important;padding:0 !important;display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
 .apr ul.apr__paginas>li{list-style:none !important;margin:0 !important;padding:0 !important}
@@ -46,7 +45,7 @@
 a.apr__pag:hover{border-color:var(--v)}
 .apr__pag.is-actual{background:var(--v);border-color:var(--v);color:#fff}
 /* Skeleton: reserva el mismo espacio que una tarjeta real */
-.apr__sk{display:flex;flex-direction:column;gap:10px;height:100%;padding:12px;border:1px solid #e6ebee;border-radius:24px;background:var(--f)}
+.apr__sk{display:flex;flex-direction:column;gap:14px;height:100%;padding:16px;border-radius:24px;background:var(--f)}
 .apr__sk i{display:block;background:linear-gradient(100deg,#e9eeeb 30%,#f4f7f5 50%,#e9eeeb 70%) 0 0/200% 100%;animation:apr-brillo 1.4s linear infinite}
 .apr__sk i:nth-child(1){aspect-ratio:1/1;border-radius:16px}
 .apr__sk i:nth-child(2){height:32px;width:50%;margin:10px 16px 0;border-radius:999px}
@@ -63,9 +62,9 @@ a.apr__pag:hover{border-color:var(--v)}
 .apr__barra{flex-direction:column;align-items:stretch;gap:10px}
 .apr__orden select{width:100%}
 .apr ul.apr__grid{gap:12px}
-.apr__tarjeta{padding:8px;border-radius:18px}
+.apr ul.apr__grid>li.apr__tarjeta{padding:10px !important;border-radius:18px;gap:10px}
 .apr__cuerpo{padding:12px}
 .apr__nombre{font-size:16px}
-.apr__etiqueta{font-size:10px;padding:6px 10px}
+.apr__etiqueta{font-size:10px;padding:8px 12px}
 .apr__btn{min-height:44px;font-size:14px}
 }

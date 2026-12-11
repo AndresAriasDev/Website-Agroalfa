@@ -129,18 +129,18 @@ function agroalfa_core_catalogo_contadores( $f ) {
 }
 
 function agroalfa_core_catalogo_tarjeta( $id, $ajustes ) {
+	// Etiqueta: la subfamilia si existe; si no, la familia.
 	$familia = '';
 	$ts      = get_the_terms( $id, 'familia' );
 	if ( $ts && ! is_wp_error( $ts ) ) {
-		$t = $ts[0];
-		while ( $t->parent ) {
-			$p = get_term( $t->parent, 'familia' );
-			if ( ! $p || is_wp_error( $p ) ) {
+		$elegido = $ts[0];
+		foreach ( $ts as $t ) {
+			if ( $t->parent ) {
+				$elegido = $t;
 				break;
 			}
-			$t = $p;
 		}
-		$familia = $t->name;
+		$familia = $elegido->name;
 	}
 	$marca = '';
 	$ms    = get_the_terms( $id, 'marca' );
