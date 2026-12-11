@@ -25,7 +25,9 @@ function agroalfa_core_catalogo_ajustes_defecto() {
 		'texto_limpiar'    => 'Limpiar filtros',
 		'texto_boton'      => 'Ver detalles',
 		'texto_filtros'    => 'Filtros',
-		'texto_vacio'      => 'No encontramos productos con esos filtros.',
+		'texto_vacio'      => 'No encontramos productos con esos filtros',
+		'texto_asesoria'   => 'Pedir asesoría',
+		'url_asesoria'     => '/contacto/',
 	);
 }
 
@@ -218,6 +220,41 @@ function agroalfa_core_catalogo_paginacion( $total_paginas, $f, $base ) {
 	return $html . '</ul>';
 }
 
+/** Estado vacio: mensaje amable con los filtros activos y salidas claras. */
+function agroalfa_core_catalogo_vacio( $f, $ajustes ) {
+	$nombres = array();
+	foreach ( array( 'familia', 'cultivo' ) as $tax ) {
+		foreach ( $f[ $tax ] as $slug ) {
+			$t = get_term_by( 'slug', $slug, $tax );
+			if ( $t ) {
+				$nombres[] = '<strong>' . esc_html( $t->name ) . '</strong>';
+			}
+		}
+	}
+	if ( $nombres ) {
+		$texto = 'Probaste con ' . implode( ', ', $nombres ) . '. Quitá alguno de los filtros o limpialos para ver todo el catálogo.';
+	} else {
+		$texto = 'Todavía no hay productos para mostrar. Volvé a visitarnos pronto.';
+	}
+	ob_start();
+	?>
+	<li class="apr__vacio">
+		<span class="apr__vacio-icono" aria-hidden="true">
+			<svg viewBox="0 0 24 24" width="34" height="34"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8.5 11h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+		</span>
+		<h3 class="apr__vacio-titulo"><?php echo esc_html( $ajustes['texto_vacio'] ); ?></h3>
+		<p class="apr__vacio-texto"><?php echo wp_kses( $texto, array( 'strong' => array() ) ); ?></p>
+		<div class="apr__vacio-acciones">
+			<?php if ( $nombres ) : ?>
+				<button type="button" class="apr__btn apr__btn--vacio" data-apr-limpiar-vacio><?php echo esc_html( $ajustes['texto_limpiar'] ); ?></button>
+			<?php endif; ?>
+			<a class="apr__vacio-enlace" href="<?php echo esc_url( home_url( $ajustes['url_asesoria'] ) ); ?>"><?php echo esc_html( $ajustes['texto_asesoria'] ); ?></a>
+		</div>
+	</li>
+	<?php
+	return ob_get_clean();
+}
+
 /** Genera tarjetas, paginacion, resumen y contadores para un conjunto de filtros. */
 function agroalfa_core_catalogo_resultado( $f, $por_pagina, $ajustes, $base ) {
 	$q = new WP_Query( agroalfa_core_catalogo_args( $f, $por_pagina ) );
@@ -231,7 +268,7 @@ function agroalfa_core_catalogo_resultado( $f, $por_pagina, $ajustes, $base ) {
 		$tarjetas .= agroalfa_core_catalogo_tarjeta( $p->ID, $ajustes );
 	}
 	if ( '' === $tarjetas ) {
-		$tarjetas = '<li class="apr__vacio">' . esc_html( $ajustes['texto_vacio'] ) . '</li>';
+		$tarjetas = agroalfa_core_catalogo_vacio( $f, $ajustes );
 	}
 	$n = (int) $q->found_posts;
 	return array(

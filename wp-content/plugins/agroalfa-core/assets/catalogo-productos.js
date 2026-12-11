@@ -79,13 +79,18 @@
 	if (orden) { orden.addEventListener('change', alCambiar); }
 	form.addEventListener('submit', function (ev) { ev.preventDefault(); cargar(estado(1), true); });
 
-	if (limpiar) {
-		limpiar.addEventListener('click', function (ev) {
-			ev.preventDefault();
-			Array.prototype.forEach.call(form.querySelectorAll('input:checked'), function (i) { i.checked = false; });
-			cargar(estado(1), true);
-		});
+	function limpiarTodo() {
+		Array.prototype.forEach.call(form.querySelectorAll('input:checked'), function (i) { i.checked = false; });
+		cargar(estado(1), true);
 	}
+
+	if (limpiar) {
+		limpiar.addEventListener('click', function (ev) { ev.preventDefault(); limpiarTodo(); });
+	}
+
+	grid.addEventListener('click', function (ev) {
+		if (ev.target.closest('[data-apr-limpiar-vacio]')) { limpiarTodo(); }
+	});
 
 	pag.addEventListener('click', function (ev) {
 		var a = ev.target.closest('a[data-pagina]');
