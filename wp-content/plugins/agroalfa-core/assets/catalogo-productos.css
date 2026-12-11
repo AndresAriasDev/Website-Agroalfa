@@ -49,9 +49,9 @@
 .apr__vacio-enlace:hover{text-decoration:underline}
 .apr ul.apr__paginas{list-style:none !important;margin:32px 0 0 !important;padding:0 !important;display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
 .apr ul.apr__paginas>li{list-style:none !important;margin:0 !important;padding:0 !important}
-.apr__pag{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 6px;border:1px solid var(--b);border-radius:10px;background:#fff;color:inherit;font-size:14px;font-weight:700;text-decoration:none}
-a.apr__pag:hover{border-color:var(--v)}
-.apr__pag.is-actual{background:var(--v);border-color:var(--v);color:#fff}
+.apr .apr__pag{display:inline-flex;align-items:center;justify-content:center;width:40px;min-width:40px;height:40px;padding:0;border:1px solid #dcdfe2;border-radius:10px;background:#fff;color:#1b1b1b;font-size:15px;font-weight:700;line-height:1;text-decoration:none;transition:border-color .15s,background-color .15s}
+.apr a.apr__pag:hover{border-color:var(--v);color:#1b1b1b}
+.apr .apr__pag.is-actual{background:var(--v);border-color:var(--v);color:#fff}
 /* Skeleton: reserva el mismo espacio que una tarjeta real */
 .apr__sk{display:flex;flex-direction:column;gap:14px;height:100%;padding:16px;border-radius:24px;background:var(--f)}
 .apr__sk i{display:block;background:linear-gradient(100deg,#e9eeeb 30%,#f4f7f5 50%,#e9eeeb 70%) 0 0/200% 100%;animation:apr-brillo 1.4s linear infinite}
