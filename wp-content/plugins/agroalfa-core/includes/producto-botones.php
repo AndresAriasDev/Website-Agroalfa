@@ -9,14 +9,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  *  - Cotizar por WhatsApp: mensaje prellenado con el nombre y el enlace del producto.
  *  - Descargar ficha tecnica (PDF): solo si el producto tiene archivo.
  *
- * El numero de WhatsApp NO va en el codigo (repo publico). Se toma, en este orden, de:
+ * Numero de WhatsApp: valor por defecto en agroalfa_core_producto_botones_defecto(); se puede cambiar con:
  * la constante AGROALFA_WHATSAPP (wp-config.php), la opcion agroalfa_producto_botones['whatsapp']
  * (la llenara el panel Agroalfa) o el filtro agroalfa_whatsapp. Sin numero, no sale el boton.
  */
 
 function agroalfa_core_producto_botones_defecto() {
 	return array(
-		'whatsapp'      => '',
+		'whatsapp'      => '50582529700',
 		'mensaje'       => 'Hola Agroalfa, quiero cotizar *{producto}*. {enlace}',
 		'texto_whats'   => 'Cotizar por WhatsApp',
 		'texto_ficha'   => 'Descargar ficha técnica (PDF)',
