@@ -271,8 +271,8 @@ function agroalfa_core_catalogo_shortcode( $atts ) {
 
 		<form class="apr__filtros" id="apr-filtros" method="get" action="<?php echo esc_url( $base ); ?>" data-apr-form>
 			<?php if ( $terminos['familia'] ) : ?>
-				<fieldset class="apr__grupo">
-					<legend><?php echo esc_html( $ajustes['titulo_familia'] ); ?></legend>
+				<div class="apr__grupo" role="group" aria-label="<?php echo esc_attr( $ajustes['titulo_familia'] ); ?>">
+					<span class="apr__titulo"><?php echo esc_html( $ajustes['titulo_familia'] ); ?></span>
 					<?php foreach ( $terminos['familia'] as $t ) : ?>
 						<label class="apr__check">
 							<input type="checkbox" name="familia[]" value="<?php echo esc_attr( $t->slug ); ?>" <?php checked( in_array( $t->slug, $f['familia'], true ) ); ?>>
@@ -281,12 +281,12 @@ function agroalfa_core_catalogo_shortcode( $atts ) {
 							<span class="apr__cuenta" data-cuenta="familia:<?php echo esc_attr( $t->slug ); ?>"><?php echo (int) ( $res['contadores']['familia'][ $t->slug ] ?? 0 ); ?></span>
 						</label>
 					<?php endforeach; ?>
-				</fieldset>
+				</div>
 			<?php endif; ?>
 
 			<?php if ( $terminos['cultivo'] ) : // Sin relacion cultivo-producto no se muestra el filtro. ?>
-				<fieldset class="apr__grupo apr__grupo--cultivo">
-					<legend><?php echo esc_html( $ajustes['titulo_cultivo'] ); ?></legend>
+				<div class="apr__grupo apr__grupo--cultivo" role="group" aria-label="<?php echo esc_attr( $ajustes['titulo_cultivo'] ); ?>">
+					<span class="apr__titulo"><?php echo esc_html( $ajustes['titulo_cultivo'] ); ?></span>
 					<div class="apr__chips">
 						<?php foreach ( $terminos['cultivo'] as $t ) : ?>
 							<label class="apr__chip">
@@ -295,7 +295,7 @@ function agroalfa_core_catalogo_shortcode( $atts ) {
 							</label>
 						<?php endforeach; ?>
 					</div>
-				</fieldset>
+				</div>
 			<?php endif; ?>
 
 			<a class="apr__limpiar<?php echo $hay_filtros ? '' : ' is-oculto'; ?>" data-apr-limpiar href="<?php echo esc_url( $base ); ?>"><?php echo esc_html( $ajustes['texto_limpiar'] ); ?></a>
