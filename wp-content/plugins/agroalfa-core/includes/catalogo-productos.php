@@ -47,6 +47,11 @@ function agroalfa_core_catalogo_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'agroalfa_core_catalogo_assets' );
 
+/**
+ * Lee y limpia los filtros. Los parametros de la URL (fam, cul, pag) son propios:
+ * "familia" y "cultivo" son query_var de las taxonomias y WordPress filtraria
+ * la consulta principal del archivo, perdiendo la plantilla de Divi.
+ */
 /** Lee y limpia los filtros (de GET o POST) contra los terminos que existen. */
 function agroalfa_core_catalogo_filtros( $src, $ajustes ) {
 	$lista = function ( $clave ) use ( $src ) {
@@ -58,10 +63,10 @@ function agroalfa_core_catalogo_filtros( $src, $ajustes ) {
 	};
 	$orden = isset( $src['orden'] ) ? sanitize_key( wp_unslash( $src['orden'] ) ) : $ajustes['orden'];
 	return array(
-		'familia' => $lista( 'familia' ),
-		'cultivo' => $lista( 'cultivo' ),
+		'familia' => $lista( 'fam' ),
+		'cultivo' => $lista( 'cul' ),
 		'orden'   => in_array( $orden, array( 'recientes', 'nombre' ), true ) ? $orden : $ajustes['orden'],
-		'pagina'  => isset( $src['pagina'] ) ? max( 1, (int) $src['pagina'] ) : 1,
+		'pagina'  => isset( $src['pag'] ) ? max( 1, (int) $src['pag'] ) : 1,
 	);
 }
 
@@ -183,14 +188,14 @@ function agroalfa_core_catalogo_tarjeta( $id, $ajustes ) {
 function agroalfa_core_catalogo_url( $base, $f, $pagina ) {
 	$q = array();
 	if ( $f['familia'] ) {
-		$q['familia'] = implode( ',', $f['familia'] );
+		$q['fam'] = implode( ',', $f['familia'] );
 	}
 	if ( $f['cultivo'] ) {
-		$q['cultivo'] = implode( ',', $f['cultivo'] );
+		$q['cul'] = implode( ',', $f['cultivo'] );
 	}
 	$q['orden'] = $f['orden'];
 	if ( $pagina > 1 ) {
-		$q['pagina'] = $pagina;
+		$q['pag'] = $pagina;
 	}
 	return add_query_arg( $q, $base );
 }
@@ -312,7 +317,7 @@ function agroalfa_core_catalogo_shortcode( $atts ) {
 					<span class="apr__titulo"><?php echo esc_html( $ajustes['titulo_familia'] ); ?></span>
 					<?php foreach ( $terminos['familia'] as $t ) : ?>
 						<label class="apr__check">
-							<input type="checkbox" name="familia[]" value="<?php echo esc_attr( $t->slug ); ?>" <?php checked( in_array( $t->slug, $f['familia'], true ) ); ?>>
+							<input type="checkbox" name="fam[]" value="<?php echo esc_attr( $t->slug ); ?>" <?php checked( in_array( $t->slug, $f['familia'], true ) ); ?>>
 							<span class="apr__caja" aria-hidden="true"></span>
 							<span class="apr__texto"><?php echo esc_html( $t->name ); ?></span>
 							<span class="apr__cuenta" data-cuenta="familia:<?php echo esc_attr( $t->slug ); ?>"><?php echo (int) ( $res['contadores']['familia'][ $t->slug ] ?? 0 ); ?></span>
@@ -327,7 +332,7 @@ function agroalfa_core_catalogo_shortcode( $atts ) {
 					<div class="apr__chips">
 						<?php foreach ( $terminos['cultivo'] as $t ) : ?>
 							<label class="apr__chip">
-								<input type="checkbox" name="cultivo[]" value="<?php echo esc_attr( $t->slug ); ?>" <?php checked( in_array( $t->slug, $f['cultivo'], true ) ); ?>>
+								<input type="checkbox" name="cul[]" value="<?php echo esc_attr( $t->slug ); ?>" <?php checked( in_array( $t->slug, $f['cultivo'], true ) ); ?>>
 								<span><?php echo esc_html( $t->name ); ?></span>
 							</label>
 						<?php endforeach; ?>

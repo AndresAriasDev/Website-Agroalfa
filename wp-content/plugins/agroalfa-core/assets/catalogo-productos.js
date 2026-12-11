@@ -20,15 +20,15 @@
 	}
 
 	function estado(pagina) {
-		return { familia: marcados('familia'), cultivo: marcados('cultivo'), orden: orden ? orden.value : ordenDefecto, pagina: pagina || 1 };
+		return { familia: marcados('fam'), cultivo: marcados('cul'), orden: orden ? orden.value : ordenDefecto, pagina: pagina || 1 };
 	}
 
 	function consulta(e) {
 		var p = new URLSearchParams();
-		if (e.familia.length) { p.set('familia', e.familia.join(',')); }
-		if (e.cultivo.length) { p.set('cultivo', e.cultivo.join(',')); }
+		if (e.familia.length) { p.set('fam', e.familia.join(',')); }
+		if (e.cultivo.length) { p.set('cul', e.cultivo.join(',')); }
 		if (e.orden !== ordenDefecto) { p.set('orden', e.orden); }
-		if (e.pagina > 1) { p.set('pagina', e.pagina); }
+		if (e.pagina > 1) { p.set('pag', e.pagina); }
 		return p;
 	}
 
@@ -103,13 +103,13 @@
 
 	window.addEventListener('popstate', function () {
 		var p = new URLSearchParams(location.search);
-		var f = (p.get('familia') || '').split(',');
-		var c = (p.get('cultivo') || '').split(',');
+		var f = (p.get('fam') || '').split(',');
+		var c = (p.get('cul') || '').split(',');
 		Array.prototype.forEach.call(form.querySelectorAll('input[type=checkbox]'), function (i) {
-			i.checked = (i.name === 'familia[]' ? f : c).indexOf(i.value) > -1;
+			i.checked = (i.name === 'fam[]' ? f : c).indexOf(i.value) > -1;
 		});
 		if (orden) { orden.value = p.get('orden') || ordenDefecto; }
-		cargar({ familia: marcados('familia'), cultivo: marcados('cultivo'), orden: orden ? orden.value : ordenDefecto, pagina: parseInt(p.get('pagina'), 10) || 1 }, false);
+		cargar({ familia: marcados('fam'), cultivo: marcados('cul'), orden: orden ? orden.value : ordenDefecto, pagina: parseInt(p.get('pag'), 10) || 1 }, false);
 	});
 
 	if (abrir) {
