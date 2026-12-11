@@ -19,7 +19,7 @@ function agroalfa_core_producto_botones_defecto() {
 		'whatsapp'      => '50582529700',
 		'mensaje'       => 'Hola Agroalfa, quiero cotizar *{producto}*. {enlace}',
 		'texto_whats'   => 'Cotizar por WhatsApp',
-		'texto_ficha'   => 'Descargar ficha técnica (PDF)',
+		'texto_ficha'   => 'Descargar ficha técnica',
 	);
 }
 
