@@ -33,7 +33,7 @@ function agroalfa_core_marcas_html( $solo_destacadas, $url_todas = '' ) {
 		return '';
 	}
 
-	$items = '';
+	$lista = array();
 	foreach ( $terminos as $t ) {
 		$id_logo = (int) get_term_meta( $t->term_id, 'logo', true );
 		if ( ! $id_logo ) {
@@ -52,37 +52,40 @@ function agroalfa_core_marcas_html( $solo_destacadas, $url_todas = '' ) {
 			continue;
 		}
 		if ( $t->count > 0 ) {
-			$items .= '<li class="agroalfa-marca"><a href="' . esc_url( get_term_link( $t ) ) . '" aria-label="' . esc_attr( $t->name ) . '">' . $img . '</a></li>';
+			$lista[] = '<li class="agroalfa-marca"><a href="' . esc_url( get_term_link( $t ) ) . '" aria-label="' . esc_attr( $t->name ) . '">' . $img . '</a></li>';
 		} else {
 			// Sin productos aun: el logo se muestra sin enlace.
-			$items .= '<li class="agroalfa-marca"><span class="agroalfa-marca__logo">' . $img . '</span></li>';
+			$lista[] = '<li class="agroalfa-marca"><span class="agroalfa-marca__logo">' . $img . '</span></li>';
 		}
 	}
-	if ( '' === $items ) {
+	if ( ! $lista ) {
 		return '';
 	}
-
 	if ( $solo_destacadas ) {
-		return agroalfa_core_marcas_carrusel( $items );
+		return agroalfa_core_marcas_carrusel( $lista );
 	}
+	$items = implode( '', $lista );
 
 	$html  = '<div class="agroalfa-marcas' . ( $solo_destacadas ? ' agroalfa-marcas--inicio' : '' ) . '"><ul class="agroalfa-marcas__lista">' . $items . '</ul>';
 	return $html . '</div>';
 }
 
-/** Carrusel de marcas del Inicio. */
-function agroalfa_core_marcas_carrusel( $items ) {
+/** Cinta de marcas del Inicio: 2 filas en movimiento continuo, arrastrables. */
+function agroalfa_core_marcas_carrusel( $lista ) {
 	wp_enqueue_style( 'agroalfa-marcas-carrusel', AGROALFA_CORE_URL . 'assets/marcas-carrusel.css', array(), filemtime( AGROALFA_CORE_DIR . 'assets/marcas-carrusel.css' ) );
 	wp_enqueue_script( 'agroalfa-marcas-carrusel', AGROALFA_CORE_URL . 'assets/marcas-carrusel.js', array(), filemtime( AGROALFA_CORE_DIR . 'assets/marcas-carrusel.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
-	$chevron = function ( $d ) {
-		return '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="' . $d . '" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-	};
-	return '<div class="aa-mc" data-aa-mc role="region" aria-roledescription="carrusel" aria-label="Marcas">'
-		. '<button type="button" class="aa-mc__flecha aa-mc__flecha--prev" data-mc-prev aria-label="Anterior" hidden>' . $chevron( 'M15 5l-7 7 7 7' ) . '</button>'
-		. '<ul class="aa-mc__pista agroalfa-marcas__lista" data-mc-pista>' . $items . '</ul>'
-		. '<button type="button" class="aa-mc__flecha aa-mc__flecha--next" data-mc-next aria-label="Siguiente" hidden>' . $chevron( 'M9 5l7 7-7 7' ) . '</button>'
-		. '<div class="aa-mc__puntos" data-mc-puntos></div>'
-		. '</div>';
+	// Las marcas se reparten en dos filas (alternadas); con una sola marca, una fila.
+	$filas = array( array(), array() );
+	foreach ( $lista as $i => $li ) {
+		$filas[ $i % 2 ][] = $li;
+	}
+	$html = '<div class="aa-mc" data-aa-mc role="region" aria-label="Marcas"><div class="aa-mc__cinta" data-mc-cinta>';
+	foreach ( $filas as $fila ) {
+		if ( $fila ) {
+			$html .= '<ul class="aa-mc__fila agroalfa-marcas__lista" data-mc-fila>' . implode( '', $fila ) . '</ul>';
+		}
+	}
+	return $html . '</div></div>';
 }
 
 function agroalfa_core_shortcode_marcas() {

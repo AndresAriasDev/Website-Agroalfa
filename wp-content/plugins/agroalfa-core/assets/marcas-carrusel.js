@@ -1,93 +1,105 @@
 (function () {
 	'use strict';
 	var reducido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	var VELOCIDAD = 40; // pixeles por segundo
 
 	Array.prototype.forEach.call(document.querySelectorAll('[data-aa-mc]'), function (raiz) {
-		var pista = raiz.querySelector('[data-mc-pista]');
-		var prev = raiz.querySelector('[data-mc-prev]');
-		var next = raiz.querySelector('[data-mc-next]');
-		var puntosEl = raiz.querySelector('[data-mc-puntos]');
-		var slides = Array.prototype.slice.call(pista.children);
-		var puntos = [];
-		var pausa = false;
-		var visible = true;
-		var reanudar = null;
-		var ticking = false;
+		var cinta = raiz.querySelector('[data-mc-cinta]');
+		var filas = Array.prototype.slice.call(raiz.querySelectorAll('[data-mc-fila]'));
+		if (!filas.length) { return; }
 
-		function paso() {
-			var s = slides[0];
-			return s ? s.getBoundingClientRect().width + (parseFloat(getComputedStyle(pista).columnGap) || 0) : 0;
-		}
-		function max() { return pista.scrollWidth - pista.clientWidth; }
-		function paginas() { return Math.max(1, Math.ceil(pista.scrollWidth / Math.max(1, pista.clientWidth))); }
+		var originales = filas.map(function (f) { return Array.prototype.slice.call(f.children); });
+		var x = 0, ciclos = [];
+		var pausa = false, arrastrando = false, fueraDePantalla = false;
+		var ultimo = 0, inicioX = 0, inicioPos = 0, movido = false;
 
-		function construirPuntos() {
-			puntosEl.innerHTML = '';
-			puntos = [];
-			var n = paginas();
-			for (var i = 0; i < n; i++) {
-				(function (k) {
-					var b = document.createElement('button');
-					b.type = 'button';
-					b.className = 'aa-mc__punto';
-					b.setAttribute('aria-label', 'Ir a la página ' + (k + 1));
-					b.addEventListener('click', function () {
-						pausar(8000);
-						pista.scrollTo({ left: n > 1 ? max() * k / (n - 1) : 0, behavior: 'smooth' });
+		// Cada fila repite sus marcas hasta cubrir dos veces el ancho visible; su ciclo es el ancho de un juego completo.
+		function construir() {
+			var vista = raiz.clientWidth || 800;
+			var gap = parseFloat(getComputedStyle(filas[0]).columnGap) || 0;
+			ciclos = [];
+			filas.forEach(function (fila, i) {
+				while (fila.children.length > originales[i].length) { fila.removeChild(fila.lastChild); }
+				var un = 0;
+				originales[i].forEach(function (li) { un += li.getBoundingClientRect().width + gap; });
+				var veces = Math.max(1, Math.ceil((vista * 2) / Math.max(1, un)));
+				for (var k = 0; k < veces; k++) {
+					originales[i].forEach(function (li) {
+						var c = li.cloneNode(true);
+						c.setAttribute('aria-hidden', 'true');
+						Array.prototype.forEach.call(c.querySelectorAll('a'), function (a) { a.tabIndex = -1; });
+						fila.appendChild(c);
 					});
-					puntosEl.appendChild(b);
-					puntos.push(b);
-				})(i);
+				}
+				ciclos.push(un);
+			});
+		}
+
+		function aplicar() {
+			filas.forEach(function (fila, i) {
+				var c = ciclos[i] || 0;
+				var d = c > 0 ? ((x % c) + c) % c : 0;
+				// La segunda fila arranca desfasada media marca para que no queden alineadas.
+				fila.style.transform = 'translate3d(' + (-(d + (i % 2 ? c / (originales[i].length * 2 || 2) : 0))) + 'px,0,0)';
+			});
+		}
+
+		function paso(t) {
+			if (!ultimo) { ultimo = t; }
+			var dt = Math.min(0.05, (t - ultimo) / 1000);
+			ultimo = t;
+			if (!reducido && !pausa && !arrastrando && !fueraDePantalla && !document.hidden) {
+				x += VELOCIDAD * dt;
+				aplicar();
 			}
+			requestAnimationFrame(paso);
 		}
 
-		function actualizar() {
-			ticking = false;
-			var m = max(), x = pista.scrollLeft, hay = m > 4;
-			prev.hidden = !hay || x <= 4;
-			next.hidden = !hay || x >= m - 4;
-			puntosEl.style.visibility = hay ? '' : 'hidden';
-			var n = puntos.length;
-			var act = hay && n > 1 ? Math.round(x / m * (n - 1)) : 0;
-			puntos.forEach(function (d, i) { d.classList.toggle('is-activo', i === act); });
+		// Arrastre con mouse o dedo
+		raiz.addEventListener('pointerdown', function (ev) {
+			if (ev.pointerType === 'mouse' && ev.button !== 0) { return; }
+			arrastrando = true; movido = false;
+			inicioX = ev.clientX; inicioPos = x;
+			raiz.classList.add('is-arrastrando');
+			try { raiz.setPointerCapture(ev.pointerId); } catch (e) {}
+		});
+		raiz.addEventListener('pointermove', function (ev) {
+			if (!arrastrando) { return; }
+			var dx = ev.clientX - inicioX;
+			if (Math.abs(dx) > 5) { movido = true; }
+			x = inicioPos - dx;
+			aplicar();
+		});
+		function soltar(ev) {
+			if (!arrastrando) { return; }
+			arrastrando = false;
+			raiz.classList.remove('is-arrastrando');
+			try { raiz.releasePointerCapture(ev.pointerId); } catch (e) {}
 		}
-		function pedir() { if (!ticking) { ticking = true; requestAnimationFrame(actualizar); } }
+		raiz.addEventListener('pointerup', soltar);
+		raiz.addEventListener('pointercancel', soltar);
+		// Si hubo arrastre, no se abre el enlace de la marca
+		raiz.addEventListener('click', function (ev) {
+			if (movido) { ev.preventDefault(); ev.stopPropagation(); movido = false; }
+		}, true);
+		raiz.addEventListener('dragstart', function (ev) { ev.preventDefault(); });
 
-		function avanzar() {
-			var m = max();
-			if (m <= 4) { return; }
-			if (pista.scrollLeft >= m - 4) { pista.scrollTo({ left: 0, behavior: 'smooth' }); }
-			else { pista.scrollBy({ left: paso(), behavior: 'smooth' }); }
-		}
-
-		function pausar(ms) {
-			pausa = true;
-			clearTimeout(reanudar);
-			if (ms) { reanudar = setTimeout(function () { pausa = false; }, ms); }
-		}
-
-		prev.addEventListener('click', function () { pausar(8000); pista.scrollBy({ left: -paso(), behavior: 'smooth' }); });
-		next.addEventListener('click', function () { pausar(8000); pista.scrollBy({ left: paso(), behavior: 'smooth' }); });
-		pista.addEventListener('scroll', pedir, { passive: true });
-		raiz.addEventListener('mouseenter', function () { pausar(0); });
+		raiz.addEventListener('mouseenter', function () { pausa = true; });
 		raiz.addEventListener('mouseleave', function () { pausa = false; });
-		raiz.addEventListener('focusin', function () { pausar(0); });
+		raiz.addEventListener('focusin', function () { pausa = true; });
 		raiz.addEventListener('focusout', function () { pausa = false; });
-		pista.addEventListener('touchstart', function () { pausar(8000); }, { passive: true });
-		window.addEventListener('resize', function () { construirPuntos(); pedir(); });
 
 		if ('IntersectionObserver' in window) {
-			new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(raiz);
+			new IntersectionObserver(function (e) { fueraDePantalla = !e[0].isIntersecting; }).observe(raiz);
 		}
 
-		construirPuntos();
-		actualizar();
+		var rt;
+		window.addEventListener('resize', function () {
+			clearTimeout(rt);
+			rt = setTimeout(function () { construir(); aplicar(); }, 150);
+		});
 
-		// Autoplay: se detiene al pasar el mouse, al enfocar, al tocar, con la pestaña oculta o fuera de pantalla.
-		if (!reducido) {
-			setInterval(function () {
-				if (!pausa && visible && !document.hidden) { avanzar(); }
-			}, 3500);
-		}
+		function iniciar() { construir(); aplicar(); requestAnimationFrame(paso); }
+		if (document.readyState === 'complete') { iniciar(); } else { window.addEventListener('load', iniciar); }
 	});
 })();
