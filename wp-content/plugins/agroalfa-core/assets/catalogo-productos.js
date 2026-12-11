@@ -67,7 +67,7 @@
 				resumen.innerHTML = d.resumen;
 				if (totalEl) { totalEl.textContent = d.total; }
 				if (totalTxt) { totalTxt.textContent = d.total === 1 ? 'producto' : 'productos'; }
-				Array.prototype.forEach.call(raiz.querySelectorAll('[data-cuenta]'), function (el) {
+				Array.prototype.forEach.call(document.querySelectorAll('[data-cuenta]'), function (el) {
 					var k = el.dataset.cuenta.split(':');
 					el.textContent = (d.contadores[k[0]] && d.contadores[k[0]][k[1]]) || 0;
 				});
@@ -122,13 +122,42 @@
 
 	var movil = window.matchMedia('(max-width: 767px)');
 
+	var portal = null;
+	var retorno;
+
+	// El panel y el fondo se mueven al final del body mientras estan abiertos:
+	// asi ningun header ni boton flotante del sitio queda por encima.
+	function aPortal() {
+		if (!portal) {
+			portal = document.createElement('div');
+			portal.className = 'apr apr--portal';
+		}
+		if (!portal.parentNode) { document.body.appendChild(portal); }
+		portal.appendChild(overlay);
+		portal.appendChild(form);
+	}
+
+	function deVuelta() {
+		clearTimeout(retorno);
+		if (form.parentNode === raiz) { return; }
+		raiz.insertBefore(form, raiz.querySelector('.apr__resultados'));
+		raiz.insertBefore(overlay, raiz.firstChild);
+		if (portal && portal.parentNode) { portal.parentNode.removeChild(portal); }
+	}
+
 	function abrirPanel(si) {
+		clearTimeout(retorno);
+		if (si) { aPortal(); }
 		raiz.classList.toggle('is-abierto', si);
+		if (portal) { portal.classList.toggle('is-abierto', si); }
 		document.documentElement.classList.toggle('apr-bloqueado', si);
 		if (abrir) { abrir.setAttribute('aria-expanded', si ? 'true' : 'false'); }
 		if (abrirTxt) { abrirTxt.textContent = si ? 'Cerrar' : abrirTxt.dataset.txtAbrir; }
 		if (si && cerrar) { cerrar.focus(); }
-		if (!si && abrir && movil.matches) { abrir.focus(); }
+		if (!si) {
+			if (abrir && movil.matches) { abrir.focus(); }
+			retorno = setTimeout(deVuelta, 320);
+		}
 	}
 
 	if (abrir) {
@@ -141,6 +170,9 @@
 		if (ev.key === 'Escape' && raiz.classList.contains('is-abierto')) { abrirPanel(false); }
 	});
 	window.addEventListener('resize', function () {
-		if (!movil.matches && raiz.classList.contains('is-abierto')) { abrirPanel(false); }
+		if (!movil.matches) {
+			if (raiz.classList.contains('is-abierto')) { abrirPanel(false); }
+			deVuelta();
+		}
 	});
 })();

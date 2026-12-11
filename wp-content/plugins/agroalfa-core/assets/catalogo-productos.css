@@ -84,6 +84,10 @@
 .apr__resumen{flex:1;min-width:0;text-align:right;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .apr__orden{display:none}
 html.apr-bloqueado{overflow:hidden}
+.apr.apr--portal{display:contents}
+/* Con el panel abierto, el header y el boton flotante de WhatsApp quedan atras o se ocultan */
+html.apr-bloqueado .et-l--header,html.apr-bloqueado #main-header,html.apr-bloqueado .aa-header,html.apr-bloqueado header{z-index:1 !important}
+html.apr-bloqueado [class*="whatsapp" i],html.apr-bloqueado [id*="whatsapp" i],html.apr-bloqueado a[href*="wa.me"],html.apr-bloqueado a[href*="api.whatsapp.com"]{visibility:hidden !important}
 .apr ul.apr__grid{gap:12px}
 .apr ul.apr__grid>li.apr__tarjeta{padding:10px !important;border-radius:18px;gap:10px}
 .apr__cuerpo{padding:12px}
