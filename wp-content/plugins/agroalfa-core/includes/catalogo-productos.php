@@ -67,6 +67,7 @@ function agroalfa_core_catalogo_filtros( $src, $ajustes ) {
 		'cultivo' => $lista( 'cul' ),
 		'orden'   => in_array( $orden, array( 'recientes', 'nombre' ), true ) ? $orden : $ajustes['orden'],
 		'pagina'  => isset( $src['pag'] ) ? max( 1, (int) $src['pag'] ) : 1,
+		'base'    => '',
 	);
 }
 
@@ -76,6 +77,10 @@ function agroalfa_core_catalogo_args( $f, $por_pagina, $paginar = true ) {
 		if ( ! empty( $f[ $t ] ) ) {
 			$tax[] = array( 'taxonomy' => $t, 'field' => 'slug', 'terms' => $f[ $t ] );
 		}
+	}
+	if ( ! empty( $f['base'] ) ) {
+		// Categoria fija del archivo (incluye sus subfamilias).
+		$tax[] = array( 'taxonomy' => 'familia', 'field' => 'slug', 'terms' => $f['base'], 'include_children' => true );
 	}
 	$args = array(
 		'post_type'      => 'producto',
@@ -93,9 +98,31 @@ function agroalfa_core_catalogo_args( $f, $por_pagina, $paginar = true ) {
 	return $args;
 }
 
-/** Familias (padres) y cultivos que tienen productos. */
-function agroalfa_core_catalogo_terminos() {
-	$f = get_terms( array( 'taxonomy' => 'familia', 'parent' => 0, 'hide_empty' => true, 'orderby' => 'term_id' ) );
+/** Familia fija (archivo de familia o atributo familia=""), o null. */
+function agroalfa_core_catalogo_base_term( $slug ) {
+	$slug = sanitize_title( (string) $slug );
+	if ( '' === $slug ) {
+		return null;
+	}
+	$t = get_term_by( 'slug', $slug, 'familia' );
+	return ( $t && ! is_wp_error( $t ) ) ? $t : null;
+}
+
+/**
+ * Familias y cultivos que tienen productos.
+ * Sin base: familias padre. Con base padre: sus subfamilias. Con base subfamilia: ninguna
+ * (se oculta el bloque de categoria y queda solo cultivo).
+ */
+function agroalfa_core_catalogo_terminos( $base = null ) {
+	$padre = 0;
+	if ( $base ) {
+		$padre = $base->parent ? -1 : $base->term_id;
+	}
+	if ( -1 === $padre ) {
+		$f = array();
+	} else {
+		$f = get_terms( array( 'taxonomy' => 'familia', 'parent' => $padre, 'hide_empty' => true, 'orderby' => 'term_id' ) );
+	}
 	$c = get_terms( array( 'taxonomy' => 'cultivo', 'hide_empty' => true, 'orderby' => 'term_id' ) );
 	return array(
 		'familia' => is_wp_error( $f ) ? array() : $f,
@@ -112,6 +139,7 @@ function agroalfa_core_catalogo_contadores( $f ) {
 	foreach ( array( 'familia' => 'cultivo', 'cultivo' => 'familia' ) as $tax => $otro ) {
 		$g = array( 'familia' => array(), 'cultivo' => array() );
 		$g[ $otro ] = $f[ $otro ];
+		$g['base']  = $f['base'];
 		$ids = get_posts( array_merge( agroalfa_core_catalogo_args( array_merge( $g, array( 'orden' => 'recientes', 'pagina' => 1 ) ), 0, false ), array( 'fields' => 'ids' ) ) );
 		if ( ! $ids ) {
 			continue;
@@ -121,7 +149,15 @@ function agroalfa_core_catalogo_contadores( $f ) {
 			continue;
 		}
 		$sets = array();
+		$bt   = ( 'familia' === $tax && ! empty( $f['base'] ) ) ? agroalfa_core_catalogo_base_term( $f['base'] ) : null;
 		foreach ( $rel as $t ) {
+			if ( $bt ) {
+				// Con familia base, las subfamilias cuentan por si mismas.
+				if ( (int) $t->parent === (int) $bt->term_id ) {
+					$sets[ $t->slug ][ $t->object_id ] = true;
+				}
+				continue;
+			}
 			// Las subfamilias suman a su familia padre.
 			$slug = $t->parent ? get_term( $t->parent, $tax ) : $t;
 			if ( $slug && ! is_wp_error( $slug ) ) {
@@ -276,7 +312,7 @@ function agroalfa_core_catalogo_resultado( $f, $por_pagina, $ajustes, $base ) {
 
 function agroalfa_core_catalogo_shortcode( $atts ) {
 	$ajustes = agroalfa_core_catalogo_ajustes();
-	$atts    = shortcode_atts( array( 'por_pagina' => $ajustes['por_pagina'], 'orden' => $ajustes['orden'] ), $atts, 'agroalfa_productos' );
+	$atts    = shortcode_atts( array( 'por_pagina' => $ajustes['por_pagina'], 'orden' => $ajustes['orden'], 'familia' => '' ), $atts, 'agroalfa_productos' );
 	$ajustes['orden'] = $atts['orden'];
 	$pp      = max( 1, min( 48, (int) $atts['por_pagina'] ) );
 	$f       = agroalfa_core_catalogo_filtros( $_GET, $ajustes ); // phpcs:ignore WordPress.Security.NonceVerification
@@ -284,7 +320,20 @@ function agroalfa_core_catalogo_shortcode( $atts ) {
 	if ( is_post_type_archive( 'producto' ) ) {
 		$base = get_post_type_archive_link( 'producto' );
 	}
-	$terminos = agroalfa_core_catalogo_terminos();
+	// Categoria fija: atributo familia="slug" o, en un archivo de familia, la del archivo.
+	$base_term = agroalfa_core_catalogo_base_term( $atts['familia'] );
+	if ( ! $base_term && is_tax( 'familia' ) ) {
+		$qo        = get_queried_object();
+		$base_term = ( $qo && ! empty( $qo->slug ) ) ? agroalfa_core_catalogo_base_term( $qo->slug ) : null;
+	}
+	if ( $base_term ) {
+		$f['base'] = $base_term->slug;
+		if ( is_tax( 'familia' ) ) {
+			$url = get_term_link( $base_term );
+			$base = is_wp_error( $url ) ? $base : $url;
+		}
+	}
+	$terminos = agroalfa_core_catalogo_terminos( $base_term );
 	$res      = agroalfa_core_catalogo_resultado( $f, $pp, $ajustes, $base );
 
 	wp_enqueue_style( 'agroalfa-catalogo' );
@@ -293,7 +342,7 @@ function agroalfa_core_catalogo_shortcode( $atts ) {
 	$hay_filtros = $f['familia'] || $f['cultivo'];
 	ob_start();
 	?>
-	<div class="apr" data-apr data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-pp="<?php echo (int) $pp; ?>" data-base="<?php echo esc_url( $base ); ?>" data-orden-defecto="<?php echo esc_attr( $ajustes['orden'] ); ?>">
+	<div class="apr" data-apr data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-pp="<?php echo (int) $pp; ?>" data-base-fam="<?php echo esc_attr( $f['base'] ); ?>" data-base="<?php echo esc_url( $base ); ?>" data-orden-defecto="<?php echo esc_attr( $ajustes['orden'] ); ?>">
 		<div class="apr__overlay" data-apr-overlay></div>
 
 		<form class="apr__filtros" id="apr-filtros" method="get" action="<?php echo esc_url( $base ); ?>" data-apr-form>
@@ -372,6 +421,10 @@ function agroalfa_core_catalogo_ajax() {
 	// Solo se aceptan enlaces del propio sitio.
 	if ( 0 !== strpos( $base, home_url( '/' ) ) ) {
 		$base = home_url( '/' );
+	}
+	$bf = isset( $_GET['bf'] ) ? agroalfa_core_catalogo_base_term( wp_unslash( $_GET['bf'] ) ) : null; // phpcs:ignore WordPress.Security.NonceVerification
+	if ( $bf ) {
+		$f['base'] = $bf->slug;
 	}
 	$res = agroalfa_core_catalogo_resultado( $f, $pp, $ajustes, $base );
 	wp_send_json( $res );
