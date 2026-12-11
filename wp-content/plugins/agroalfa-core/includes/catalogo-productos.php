@@ -131,6 +131,7 @@ function agroalfa_core_catalogo_contadores( $f ) {
 function agroalfa_core_catalogo_tarjeta( $id, $ajustes ) {
 	// Etiqueta: la subfamilia si existe; si no, la familia.
 	$familia = '';
+	$enlace  = '';
 	$ts      = get_the_terms( $id, 'familia' );
 	if ( $ts && ! is_wp_error( $ts ) ) {
 		$elegido = $ts[0];
@@ -141,6 +142,10 @@ function agroalfa_core_catalogo_tarjeta( $id, $ajustes ) {
 			}
 		}
 		$familia = $elegido->name;
+		$enlace  = get_term_link( $elegido );
+		if ( is_wp_error( $enlace ) ) {
+			$enlace = '';
+		}
 	}
 	$marca = '';
 	$ms    = get_the_terms( $id, 'marca' );
@@ -157,7 +162,13 @@ function agroalfa_core_catalogo_tarjeta( $id, $ajustes ) {
 			<?php echo $img ? $img : '<span class="apr__sin-imagen"></span>'; // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		</a>
 		<div class="apr__cuerpo">
-			<?php if ( $familia ) : ?><span class="apr__etiqueta"><?php echo esc_html( $familia ); ?></span><?php endif; ?>
+			<?php if ( $familia ) : ?>
+				<?php if ( $enlace ) : ?>
+					<a class="apr__etiqueta" href="<?php echo esc_url( $enlace ); ?>"><?php echo esc_html( $familia ); ?></a>
+				<?php else : ?>
+					<span class="apr__etiqueta"><?php echo esc_html( $familia ); ?></span>
+				<?php endif; ?>
+			<?php endif; ?>
 			<h3 class="apr__nombre"><?php echo esc_html( get_the_title( $id ) ); ?></h3>
 			<?php if ( $present ) : ?><span class="apr__present"><?php echo esc_html( $present ); ?></span><?php endif; ?>
 			<a class="apr__btn" href="<?php echo esc_url( get_permalink( $id ) ); ?>"><?php echo esc_html( $ajustes['texto_boton'] ); ?></a>
