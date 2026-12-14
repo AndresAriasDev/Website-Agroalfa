@@ -7,14 +7,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Logos de marcas (issue #13).
  * Shortcodes:
  *  [agroalfa_marcas]         Todas las marcas con productos (pagina de marcas).
- *  [agroalfa_marcas_inicio]  Solo marcas "Destacada" (max. 6), sin boton: el boton "Ver todas" se arma en Divi.
- * Solo salen marcas con logo. La pagina de marcas exige productos (hide_empty); la fila del Inicio no.
+ *  [agroalfa_marcas_inicio]  Carrusel con TODAS las marcas con logo (flechas, puntos en movil, deslizable y autoplay),
+ *                            sin boton: el boton "Ver todas" se arma en Divi.
+ * Solo salen marcas con logo. La pagina de marcas exige productos (hide_empty); el carrusel del Inicio no.
  */
 
 function agroalfa_core_marcas_html( $solo_destacadas, $url_todas = '' ) {
 	$args = array(
 		'taxonomy'   => 'marca',
-		// En el Inicio se muestran las destacadas aunque aun no tengan productos.
+		// En el carrusel del Inicio salen todas las marcas con logo, aunque aun no tengan productos.
 		'hide_empty' => ! $solo_destacadas,
 		'orderby'    => 'name',
 		'order'      => 'ASC',
@@ -26,20 +27,13 @@ function agroalfa_core_marcas_html( $solo_destacadas, $url_todas = '' ) {
 			),
 		),
 	);
-	if ( $solo_destacadas ) {
-		$args['meta_query'][] = array(
-			'key'   => 'destacada',
-			'value' => '1',
-		);
-		$args['number'] = 6; // La fila del Inicio muestra maximo 6 logos.
-	}
 
 	$terminos = get_terms( $args );
 	if ( is_wp_error( $terminos ) || empty( $terminos ) ) {
 		return '';
 	}
 
-	$items = '';
+	$lista = array();
 	foreach ( $terminos as $t ) {
 		$id_logo = (int) get_term_meta( $t->term_id, 'logo', true );
 		if ( ! $id_logo ) {
@@ -58,18 +52,40 @@ function agroalfa_core_marcas_html( $solo_destacadas, $url_todas = '' ) {
 			continue;
 		}
 		if ( $t->count > 0 ) {
-			$items .= '<li class="agroalfa-marca"><a href="' . esc_url( get_term_link( $t ) ) . '" aria-label="' . esc_attr( $t->name ) . '">' . $img . '</a></li>';
+			$lista[] = '<li class="agroalfa-marca"><a href="' . esc_url( get_term_link( $t ) ) . '" aria-label="' . esc_attr( $t->name ) . '">' . $img . '</a></li>';
 		} else {
 			// Sin productos aun: el logo se muestra sin enlace.
-			$items .= '<li class="agroalfa-marca"><span class="agroalfa-marca__logo">' . $img . '</span></li>';
+			$lista[] = '<li class="agroalfa-marca"><span class="agroalfa-marca__logo">' . $img . '</span></li>';
 		}
 	}
-	if ( '' === $items ) {
+	if ( ! $lista ) {
 		return '';
 	}
+	if ( $solo_destacadas ) {
+		return agroalfa_core_marcas_carrusel( $lista );
+	}
+	$items = implode( '', $lista );
 
 	$html  = '<div class="agroalfa-marcas' . ( $solo_destacadas ? ' agroalfa-marcas--inicio' : '' ) . '"><ul class="agroalfa-marcas__lista">' . $items . '</ul>';
 	return $html . '</div>';
+}
+
+/** Cinta de marcas del Inicio: 2 filas en movimiento continuo, arrastrables. */
+function agroalfa_core_marcas_carrusel( $lista ) {
+	wp_enqueue_style( 'agroalfa-marcas-carrusel', AGROALFA_CORE_URL . 'assets/marcas-carrusel.css', array(), filemtime( AGROALFA_CORE_DIR . 'assets/marcas-carrusel.css' ) );
+	wp_enqueue_script( 'agroalfa-marcas-carrusel', AGROALFA_CORE_URL . 'assets/marcas-carrusel.js', array(), filemtime( AGROALFA_CORE_DIR . 'assets/marcas-carrusel.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	// Las marcas se reparten en dos filas (alternadas); con una sola marca, una fila.
+	$filas = array( array(), array() );
+	foreach ( $lista as $i => $li ) {
+		$filas[ $i % 2 ][] = $li;
+	}
+	$html = '<div class="aa-mc" data-aa-mc role="region" aria-label="Marcas"><div class="aa-mc__cinta" data-mc-cinta>';
+	foreach ( $filas as $fila ) {
+		if ( $fila ) {
+			$html .= '<ul class="aa-mc__fila agroalfa-marcas__lista" data-mc-fila>' . implode( '', $fila ) . '</ul>';
+		}
+	}
+	return $html . '</div></div>';
 }
 
 function agroalfa_core_shortcode_marcas() {
