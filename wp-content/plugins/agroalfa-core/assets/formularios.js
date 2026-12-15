@@ -70,7 +70,8 @@
 			items.forEach(function (li) { li.hidden = q !== '' && norm(li.textContent).indexOf(q) !== 0 && norm(li.textContent).indexOf(' ' + q) < 0; });
 			activo = -1;
 			items.forEach(function (li) { li.classList.remove('is-activo'); });
-			abrir(visibles().length > 0);
+			var exacto = q !== '' && items.some(function (li) { return norm(li.textContent) === q; });
+			abrir(!exacto && visibles().length > 0);
 		}
 		function elegir(li) {
 			input.value = li.textContent;
