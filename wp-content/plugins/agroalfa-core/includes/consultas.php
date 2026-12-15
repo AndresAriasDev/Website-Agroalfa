@@ -44,6 +44,14 @@ function agroalfa_core_consulta_estados() {
 	);
 }
 
+function agroalfa_core_consulta_tipos() {
+	return array( 'contacto' => 'Contacto', 'cotizacion' => 'Cotización', 'representacion' => 'Representación' );
+}
+
+function agroalfa_core_consulta_tipo_nombre( $f ) {
+	return agroalfa_core_consulta_tipos()[ $f ] ?? 'Contacto';
+}
+
 /** Crea la consulta a partir de datos ya validados. Devuelve el ID. */
 function agroalfa_core_consulta_crear( array $d ) {
 	$id = wp_insert_post(
@@ -60,6 +68,11 @@ function agroalfa_core_consulta_crear( array $d ) {
 	}
 	foreach ( array( 'telefono', 'correo', 'departamento', 'formulario', 'producto' ) as $k ) {
 		update_post_meta( $id, $k, $d[ $k ] );
+	}
+	foreach ( array( 'cargo', 'empresa', 'pais', 'sitio', 'tipo_producto', 'registrado' ) as $k ) {
+		if ( ! empty( $d[ $k ] ) ) {
+			update_post_meta( $id, $k, $d[ $k ] );
+		}
 	}
 	update_post_meta( $id, 'estado', 'nueva' );
 	return (int) $id;
@@ -91,7 +104,10 @@ function agroalfa_core_consulta_columna( $col, $id ) {
 		case 'formulario':
 			$f = get_post_meta( $id, 'formulario', true );
 			$p = get_post_meta( $id, 'producto', true );
-			echo esc_html( 'cotizacion' === $f ? 'Cotización' : 'Contacto' );
+			echo esc_html( agroalfa_core_consulta_tipo_nombre( $f ) );
+			if ( 'representacion' === $f ) {
+				$p = get_post_meta( $id, 'empresa', true );
+			}
 			if ( $p ) {
 				echo '<br><small>' . esc_html( $p ) . '</small>';
 			}
@@ -127,7 +143,7 @@ function agroalfa_core_consulta_filtros_ui( $post_type ) {
 		printf( '<option value="%s"%s>%s</option>', esc_attr( $k ), selected( $est, $k, false ), esc_html( $v ) );
 	}
 	echo '</select><select name="formulario_c"><option value="">Todos los formularios</option>';
-	foreach ( array( 'contacto' => 'Contacto', 'cotizacion' => 'Cotización' ) as $k => $v ) {
+	foreach ( agroalfa_core_consulta_tipos() as $k => $v ) {
 		printf( '<option value="%s"%s>%s</option>', esc_attr( $k ), selected( $frm, $k, false ), esc_html( $v ) );
 	}
 	echo '</select>';
@@ -191,9 +207,15 @@ function agroalfa_core_consulta_metabox_html( $post ) {
 		'Nombre'       => $post->post_title,
 		'Teléfono'     => $m( 'telefono' ),
 		'Correo'       => $m( 'correo' ),
-		'Departamento' => $m( 'departamento' ),
-		'Formulario'   => 'cotizacion' === $m( 'formulario' ) ? 'Cotización' : 'Contacto',
+		'Departamento' => 'representacion' === $m( 'formulario' ) ? '' : $m( 'departamento' ),
+		'Formulario'   => agroalfa_core_consulta_tipo_nombre( $m( 'formulario' ) ),
 		'Producto'     => $m( 'producto' ),
+		'Empresa'      => $m( 'empresa' ),
+		'Cargo'        => $m( 'cargo' ),
+		'País'         => $m( 'pais' ),
+		'Sitio web'    => $m( 'sitio' ),
+		'Tipo de producto' => $m( 'tipo_producto' ),
+		'Registrado en Nicaragua' => ( agroalfa_core_registro_opciones()[ $m( 'registrado' ) ] ?? '' ),
 		'Mensaje'      => $post->post_content,
 		'Recibida'     => get_the_date( 'd/m/Y H:i', $post ),
 	);
@@ -296,7 +318,7 @@ function agroalfa_core_consulta_exportar() {
 	header( 'Content-Disposition: attachment; filename="consultas-agroalfa-' . gmdate( 'Y-m-d' ) . '.csv"' );
 	$out = fopen( 'php://output', 'w' );
 	fwrite( $out, "\xEF\xBB\xBF" ); // BOM para que Excel lea las tildes.
-	fputcsv( $out, array( 'Fecha', 'Nombre', 'Teléfono', 'Correo', 'Departamento', 'Formulario', 'Producto', 'Mensaje', 'Estado' ) );
+	fputcsv( $out, array( 'Fecha', 'Nombre', 'Teléfono', 'Correo', 'Departamento / País', 'Formulario', 'Producto', 'Empresa', 'Cargo', 'Sitio web', 'Tipo de producto', 'Registrado en Nicaragua', 'Mensaje', 'Estado' ) );
 	$estados = agroalfa_core_consulta_estados();
 	foreach ( get_posts( $args ) as $p ) {
 		$m = function ( $k ) use ( $p ) {
@@ -310,8 +332,13 @@ function agroalfa_core_consulta_exportar() {
 				$m( 'telefono' ),
 				$m( 'correo' ),
 				$m( 'departamento' ),
-				'cotizacion' === $m( 'formulario' ) ? 'Cotización' : 'Contacto',
+				agroalfa_core_consulta_tipo_nombre( get_post_meta( $p->ID, 'formulario', true ) ),
 				$m( 'producto' ),
+				$m( 'empresa' ),
+				$m( 'cargo' ),
+				$m( 'sitio' ),
+				$m( 'tipo_producto' ),
+				agroalfa_core_registro_opciones()[ get_post_meta( $p->ID, 'registrado', true ) ] ?? '',
 				agroalfa_core_csv_seguro( $p->post_content ),
 				$estados[ get_post_meta( $p->ID, 'estado', true ) ?: 'nueva' ] ?? '',
 			)

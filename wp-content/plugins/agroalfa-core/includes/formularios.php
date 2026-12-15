@@ -4,8 +4,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Formularios de Contacto y Cotizacion.
- * Shortcodes: [agroalfa_contacto] y [agroalfa_cotizacion producto="..."]
+ * Formularios de Contacto, Cotizacion y Representacion (fabricantes).
+ * Shortcodes: [agroalfa_contacto], [agroalfa_cotizacion producto="..."] y [agroalfa_representacion]
  * El mapa va aparte: [agroalfa_mapa_simple].
  * Envio por AJAX; antispam: honeypot, tiempo minimo, nonce y limite por IP.
  */
@@ -22,6 +22,37 @@ add_action( 'wp_enqueue_scripts', 'agroalfa_core_form_registrar_assets' );
 
 function agroalfa_core_form_firma( $ts ) {
 	return hash_hmac( 'sha256', (string) $ts, wp_salt( 'nonce' ) );
+}
+
+function agroalfa_core_tipos_producto() {
+	return array( 'Insecticidas', 'Herbicidas', 'Fungicidas', 'Nematicidas', 'Bioestimulantes y reguladores', 'Biológicos', 'Coadyuvantes', 'Fertilizantes', 'Otro' );
+}
+
+function agroalfa_core_registro_opciones() {
+	return array( 'si' => 'Sí', 'no' => 'No', 'no_se' => 'No lo sé' );
+}
+
+/** Lista de paises para el formulario de representaciones. */
+function agroalfa_core_paises() {
+	return array(
+		'Alemania', 'Argentina', 'Australia', 'Bélgica', 'Bolivia', 'Brasil', 'Canadá', 'Chile', 'China', 'Colombia', 'Costa Rica', 'Dinamarca',
+		'Ecuador', 'El Salvador', 'España', 'Estados Unidos', 'Francia', 'Guatemala', 'Holanda (Países Bajos)', 'Honduras', 'India', 'Israel', 'Italia',
+		'Japón', 'México', 'Nicaragua', 'Panamá', 'Paraguay', 'Perú', 'Reino Unido', 'República Dominicana', 'Suiza', 'Turquía', 'Uruguay', 'Venezuela', 'Otro país',
+	);
+}
+
+function agroalfa_core_form_campo_select( $uid, $nombre, $etiqueta, $placeholder, $opciones ) {
+	?>
+	<div class="afm__campo">
+		<label for="<?php echo esc_attr( $uid . '-' . $nombre ); ?>"><?php echo esc_html( $etiqueta ); ?> <span aria-hidden="true">*</span></label>
+		<select id="<?php echo esc_attr( $uid . '-' . $nombre ); ?>" name="<?php echo esc_attr( $nombre ); ?>" required>
+			<option value=""><?php echo esc_html( $placeholder ); ?></option>
+			<?php foreach ( $opciones as $v => $t ) : ?>
+				<option value="<?php echo esc_attr( $v ); ?>"><?php echo esc_html( $t ); ?></option>
+			<?php endforeach; ?>
+		</select>
+	</div>
+	<?php
 }
 
 function agroalfa_core_form_html( $tipo, $producto = '' ) {
@@ -44,11 +75,59 @@ function agroalfa_core_form_html( $tipo, $producto = '' ) {
 		<?php endif; ?>
 		<div class="afm__trampa" aria-hidden="true"><label>No llenar este campo<input type="text" name="sitio_web" tabindex="-1" autocomplete="off"></label></div>
 
-		<h2 class="afm__titulo"><?php echo 'cotizacion' === $tipo ? 'Solicitar cotización' : 'Contáctanos'; ?></h2>
+		<h2 class="afm__titulo"><?php echo 'representacion' === $tipo ? '¿Busca un distribuidor en Nicaragua?' : ( 'cotizacion' === $tipo ? 'Solicitar cotización' : 'Contáctanos' ); ?></h2>
+		<?php if ( 'representacion' === $tipo ) : ?>
+			<p class="afm__producto">Complete el formulario y nuestro equipo se pondrá en contacto con usted.</p>
+		<?php endif; ?>
 		<?php if ( 'cotizacion' === $tipo && $producto ) : ?>
 			<p class="afm__producto">Producto: <strong><?php echo esc_html( $producto ); ?></strong></p>
 		<?php endif; ?>
 
+		<?php if ( 'representacion' === $tipo ) : ?>
+		<div class="afm__fila">
+			<div class="afm__campo">
+				<label for="<?php echo esc_attr( $uid ); ?>-nombre">Nombre y apellido <span aria-hidden="true">*</span></label>
+				<input type="text" id="<?php echo esc_attr( $uid ); ?>-nombre" name="nombre" required maxlength="100" autocomplete="name">
+			</div>
+			<div class="afm__campo">
+				<label for="<?php echo esc_attr( $uid ); ?>-cargo">Cargo</label>
+				<input type="text" id="<?php echo esc_attr( $uid ); ?>-cargo" name="cargo" maxlength="100" autocomplete="organization-title">
+			</div>
+		</div>
+		<div class="afm__fila">
+			<div class="afm__campo">
+				<label for="<?php echo esc_attr( $uid ); ?>-empresa">Empresa <span aria-hidden="true">*</span></label>
+				<input type="text" id="<?php echo esc_attr( $uid ); ?>-empresa" name="empresa" required maxlength="120" autocomplete="organization">
+			</div>
+			<?php agroalfa_core_form_campo_select( $uid, 'pais', 'País', 'Seleccione el país', array_combine( agroalfa_core_paises(), agroalfa_core_paises() ) ); ?>
+		</div>
+		<div class="afm__campo">
+			<label for="<?php echo esc_attr( $uid ); ?>-web">Sitio web de la empresa</label>
+			<input type="text" id="<?php echo esc_attr( $uid ); ?>-web" name="sitio" maxlength="150" inputmode="url" autocomplete="url" placeholder="www.ejemplo.com">
+		</div>
+		<div class="afm__fila">
+			<div class="afm__campo">
+				<label for="<?php echo esc_attr( $uid ); ?>-correo">Correo electrónico <span aria-hidden="true">*</span></label>
+				<input type="email" id="<?php echo esc_attr( $uid ); ?>-correo" name="correo" required maxlength="100" autocomplete="email">
+			</div>
+			<div class="afm__campo">
+				<label for="<?php echo esc_attr( $uid ); ?>-tel">Teléfono con código de país <span aria-hidden="true">*</span></label>
+				<input type="tel" id="<?php echo esc_attr( $uid ); ?>-tel" name="telefono" required maxlength="30" inputmode="tel" autocomplete="tel" placeholder="+1 555 000 0000">
+			</div>
+		</div>
+		<?php
+		agroalfa_core_form_campo_select( $uid, 'tipo_producto', 'Tipo de producto', 'Seleccione el tipo', array_combine( agroalfa_core_tipos_producto(), agroalfa_core_tipos_producto() ) );
+		agroalfa_core_form_campo_select( $uid, 'registrado', '¿El producto ya está registrado en Nicaragua?', 'Seleccione una opción', agroalfa_core_registro_opciones() );
+		?>
+		<div class="afm__campo">
+			<label for="<?php echo esc_attr( $uid ); ?>-msj">Cuéntenos sobre su línea de productos y lo que busca <span aria-hidden="true">*</span></label>
+			<textarea id="<?php echo esc_attr( $uid ); ?>-msj" name="mensaje" rows="4" required maxlength="1500"></textarea>
+		</div>
+		<div class="afm__campo afm__campo--check">
+			<input type="checkbox" id="<?php echo esc_attr( $uid ); ?>-priv" name="privacidad" value="1" required>
+			<label for="<?php echo esc_attr( $uid ); ?>-priv">Acepto la política de privacidad <span aria-hidden="true">*</span></label>
+		</div>
+		<?php else : ?>
 		<div class="afm__campo">
 			<label for="<?php echo esc_attr( $uid ); ?>-nombre">Nombre completo <span aria-hidden="true">*</span></label>
 			<input type="text" id="<?php echo esc_attr( $uid ); ?>-nombre" name="nombre" required maxlength="100" autocomplete="name">
@@ -76,6 +155,7 @@ function agroalfa_core_form_html( $tipo, $producto = '' ) {
 			<label for="<?php echo esc_attr( $uid ); ?>-msj">Mensaje <span aria-hidden="true">*</span></label>
 			<textarea id="<?php echo esc_attr( $uid ); ?>-msj" name="mensaje" rows="4" required maxlength="1500"></textarea>
 		</div>
+		<?php endif; ?>
 		<button type="submit" class="afm__boton"><span class="afm__boton-txt">Enviar</span><span class="afm__spinner" aria-hidden="true"></span></button>
 		<p class="afm__estado" role="status" aria-live="polite" data-afm-estado></p>
 	</form>
@@ -101,6 +181,11 @@ function agroalfa_core_cotizacion_shortcode( $atts ) {
 	return agroalfa_core_form_con_mapa( 'cotizacion', $atts );
 }
 add_shortcode( 'agroalfa_cotizacion', 'agroalfa_core_cotizacion_shortcode' );
+
+function agroalfa_core_representacion_shortcode() {
+	return '<div class="afm-caja">' . agroalfa_core_form_html( 'representacion' ) . '</div>';
+}
+add_shortcode( 'agroalfa_representacion', 'agroalfa_core_representacion_shortcode' );
 
 /* ---------- Recepcion ---------- */
 
@@ -136,7 +221,9 @@ function agroalfa_core_form_enviar() {
 		agroalfa_core_form_error( 'Has enviado varias consultas seguidas. Inténtalo de nuevo en un rato.', 429 );
 	}
 
-	$tipo = 'cotizacion' === ( $_POST['formulario'] ?? '' ) ? 'cotizacion' : 'contacto';
+	$tipo = sanitize_key( $_POST['formulario'] ?? '' );
+	$tipo = in_array( $tipo, array( 'cotizacion', 'representacion' ), true ) ? $tipo : 'contacto';
+	$rep  = 'representacion' === $tipo;
 	$d    = array(
 		'nombre'       => sanitize_text_field( wp_unslash( $_POST['nombre'] ?? '' ) ),
 		'telefono'     => sanitize_text_field( wp_unslash( $_POST['telefono'] ?? '' ) ),
@@ -146,6 +233,18 @@ function agroalfa_core_form_enviar() {
 		'formulario'   => $tipo,
 		'producto'     => 'cotizacion' === $tipo ? sanitize_text_field( wp_unslash( $_POST['producto'] ?? '' ) ) : '',
 	);
+	if ( $rep ) {
+		$d['cargo']         = sanitize_text_field( wp_unslash( $_POST['cargo'] ?? '' ) );
+		$d['empresa']       = sanitize_text_field( wp_unslash( $_POST['empresa'] ?? '' ) );
+		$d['pais']          = sanitize_text_field( wp_unslash( $_POST['pais'] ?? '' ) );
+		$d['sitio']         = esc_url_raw( wp_unslash( $_POST['sitio'] ?? '' ), array( 'http', 'https' ) );
+		$d['tipo_producto'] = sanitize_text_field( wp_unslash( $_POST['tipo_producto'] ?? '' ) );
+		$d['registrado']    = sanitize_key( $_POST['registrado'] ?? '' );
+		$d['departamento']  = $d['pais'];
+		if ( '' === $d['sitio'] && ! empty( $_POST['sitio'] ) ) {
+			$d['sitio'] = esc_url_raw( 'https://' . ltrim( sanitize_text_field( wp_unslash( $_POST['sitio'] ) ), '/' ), array( 'http', 'https' ) );
+		}
+	}
 
 	$errores = array();
 	if ( mb_strlen( $d['nombre'] ) < 3 ) {
@@ -157,11 +256,32 @@ function agroalfa_core_form_enviar() {
 	if ( ! is_email( $d['correo'] ) ) {
 		$errores['correo'] = 'Escribe un correo válido.';
 	}
-	if ( ! in_array( $d['departamento'], agroalfa_core_departamentos(), true ) ) {
-		$errores['departamento'] = 'Selecciona un departamento.';
-	}
-	if ( mb_strlen( $d['mensaje'] ) < 5 ) {
-		$errores['mensaje'] = 'Cuéntanos en qué podemos ayudarte.';
+	if ( $rep ) {
+		if ( mb_strlen( $d['empresa'] ) < 2 ) {
+			$errores['empresa'] = 'Escriba el nombre de la empresa.';
+		}
+		if ( ! in_array( $d['pais'], agroalfa_core_paises(), true ) ) {
+			$errores['pais'] = 'Seleccione un país.';
+		}
+		if ( ! in_array( $d['tipo_producto'], agroalfa_core_tipos_producto(), true ) ) {
+			$errores['tipo_producto'] = 'Seleccione el tipo de producto.';
+		}
+		if ( ! isset( agroalfa_core_registro_opciones()[ $d['registrado'] ] ) ) {
+			$errores['registrado'] = 'Seleccione una opción.';
+		}
+		if ( empty( $_POST['privacidad'] ) ) {
+			$errores['privacidad'] = 'Debe aceptar la política de privacidad para continuar.';
+		}
+		if ( mb_strlen( $d['mensaje'] ) < 5 ) {
+			$errores['mensaje'] = 'Cuéntenos sobre su línea de productos.';
+		}
+	} else {
+		if ( ! in_array( $d['departamento'], agroalfa_core_departamentos(), true ) ) {
+			$errores['departamento'] = 'Selecciona un departamento.';
+		}
+		if ( mb_strlen( $d['mensaje'] ) < 5 ) {
+			$errores['mensaje'] = 'Cuéntanos en qué podemos ayudarte.';
+		}
 	}
 	if ( $errores ) {
 		wp_send_json_error( array( 'mensaje' => 'Revisa los campos marcados.', 'campos' => $errores ), 422 );
@@ -173,8 +293,13 @@ function agroalfa_core_form_enviar() {
 	}
 	set_transient( $clave, $veces + 1, HOUR_IN_SECONDS );
 
-	$asunto = ( 'cotizacion' === $tipo ? 'Nueva cotización: ' . $d['producto'] : 'Nueva consulta de contacto' ) . ' - ' . $d['nombre'];
-	$cuerpo = "Nombre: {$d['nombre']}\nTeléfono: {$d['telefono']}\nCorreo: {$d['correo']}\nDepartamento: {$d['departamento']}\n";
+	if ( $rep ) {
+		$asunto = 'Nueva solicitud de representación: ' . $d['empresa'] . ' - ' . $d['nombre'];
+		$cuerpo = "Nombre: {$d['nombre']}\nCargo: {$d['cargo']}\nEmpresa: {$d['empresa']}\nPaís: {$d['pais']}\nSitio web: {$d['sitio']}\nTeléfono: {$d['telefono']}\nCorreo: {$d['correo']}\nTipo de producto: {$d['tipo_producto']}\nRegistrado en Nicaragua: " . agroalfa_core_registro_opciones()[ $d['registrado'] ] . "\n";
+	} else {
+		$asunto = ( 'cotizacion' === $tipo ? 'Nueva cotización: ' . $d['producto'] : 'Nueva consulta de contacto' ) . ' - ' . $d['nombre'];
+		$cuerpo = "Nombre: {$d['nombre']}\nTeléfono: {$d['telefono']}\nCorreo: {$d['correo']}\nDepartamento: {$d['departamento']}\n";
+	}
 	if ( $d['producto'] ) {
 		$cuerpo .= "Producto: {$d['producto']}\n";
 	}
