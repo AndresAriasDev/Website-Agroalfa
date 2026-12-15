@@ -127,7 +127,7 @@ function agroalfa_core_form_html( $tipo, $producto = '' ) {
 		</div>
 		<div class="afm__campo afm__campo--check">
 			<input type="checkbox" id="<?php echo esc_attr( $uid ); ?>-priv" name="privacidad" value="1" required>
-			<label for="<?php echo esc_attr( $uid ); ?>-priv">Acepto la política de privacidad <span aria-hidden="true">*</span></label>
+			<label for="<?php echo esc_attr( $uid ); ?>-priv">Acepto la <a href="<?php echo esc_url( home_url( '/politica-de-privacidad/' ) ); ?>" target="_blank" rel="noopener">política de privacidad</a> <span aria-hidden="true">*</span></label>
 		</div>
 		<?php else : ?>
 		<div class="afm__campo">
