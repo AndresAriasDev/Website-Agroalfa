@@ -71,9 +71,7 @@ function agroalfa_core_form_html( $tipo, $producto = '' ) {
 		<?php endif; ?>
 		<div class="afm__trampa" aria-hidden="true"><label>No llenar este campo<input type="text" name="sitio_web" tabindex="-1" autocomplete="off"></label></div>
 
-		<?php if ( 'representacion' !== $tipo ) : ?>
-			<h2 class="afm__titulo"><?php echo 'cotizacion' === $tipo ? 'Solicitar cotización' : 'Contáctanos'; ?></h2>
-		<?php endif; ?>
+		<h2 class="afm__titulo"><?php echo 'representacion' === $tipo ? 'Formulario de contacto' : ( 'cotizacion' === $tipo ? 'Solicitar cotización' : 'Contáctanos' ); ?></h2>
 		<?php if ( 'cotizacion' === $tipo && $producto ) : ?>
 			<p class="afm__producto">Producto: <strong><?php echo esc_html( $producto ); ?></strong></p>
 		<?php endif; ?>
@@ -114,7 +112,7 @@ function agroalfa_core_form_html( $tipo, $producto = '' ) {
 				<input type="email" id="<?php echo esc_attr( $uid ); ?>-correo" name="correo" required maxlength="100" autocomplete="email">
 			</div>
 			<div class="afm__campo">
-				<label for="<?php echo esc_attr( $uid ); ?>-tel">Teléfono con código de país <span aria-hidden="true">*</span></label>
+				<label for="<?php echo esc_attr( $uid ); ?>-tel">Teléfono <span aria-hidden="true">*</span></label>
 				<input type="tel" id="<?php echo esc_attr( $uid ); ?>-tel" name="telefono" required maxlength="30" inputmode="tel" autocomplete="tel" placeholder="+1 555 000 0000">
 			</div>
 		</div>
@@ -122,7 +120,7 @@ function agroalfa_core_form_html( $tipo, $producto = '' ) {
 		agroalfa_core_form_campo_select( $uid, 'registrado', '¿El producto ya está registrado en Nicaragua?', 'Seleccione una opción', agroalfa_core_registro_opciones() );
 		?>
 		<div class="afm__campo">
-			<label for="<?php echo esc_attr( $uid ); ?>-msj">Cuéntenos sobre su línea de productos y lo que busca <span aria-hidden="true">*</span></label>
+			<label for="<?php echo esc_attr( $uid ); ?>-msj">Cuéntenos lo que busca <span aria-hidden="true">*</span></label>
 			<textarea id="<?php echo esc_attr( $uid ); ?>-msj" name="mensaje" rows="4" required maxlength="1500"></textarea>
 		</div>
 		<div class="afm__campo afm__campo--check">
