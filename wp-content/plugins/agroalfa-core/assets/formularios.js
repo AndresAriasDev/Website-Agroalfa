@@ -47,12 +47,65 @@
 		temporizador = setTimeout(cerrarModal, SEGUNDOS_MODAL * 1000);
 	}
 
+	/* ---------- Autocompletado propio (país) ---------- */
+	function norm(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+	function combo(input) {
+		var lista = input.parentNode.querySelector('.afm__lista');
+		var items = [].slice.call(lista.children);
+		var activo = -1;
+		function visibles() { return items.filter(function (li) { return !li.hidden; }); }
+		function marcar(n) {
+			var v = visibles();
+			items.forEach(function (li) { li.classList.remove('is-activo'); });
+			activo = v.length ? (n + v.length) % v.length : -1;
+			if (activo > -1) { v[activo].classList.add('is-activo'); v[activo].scrollIntoView({ block: 'nearest' }); }
+		}
+		function abrir(si) {
+			lista.hidden = !si;
+			input.setAttribute('aria-expanded', si ? 'true' : 'false');
+			if (!si) activo = -1;
+		}
+		function filtrar() {
+			var q = norm(input.value.trim());
+			items.forEach(function (li) { li.hidden = q !== '' && norm(li.textContent).indexOf(q) !== 0 && norm(li.textContent).indexOf(' ' + q) < 0; });
+			activo = -1;
+			items.forEach(function (li) { li.classList.remove('is-activo'); });
+			abrir(visibles().length > 0);
+		}
+		function elegir(li) {
+			input.value = li.textContent;
+			abrir(false);
+			input.dispatchEvent(new Event('input', { bubbles: true }));
+		}
+		input.addEventListener('input', filtrar);
+		input.addEventListener('focus', filtrar);
+		input.addEventListener('keydown', function (e) {
+			if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+				e.preventDefault();
+				if (lista.hidden) filtrar();
+				marcar(activo + (e.key === 'ArrowDown' ? 1 : -1));
+			} else if (e.key === 'Enter' && !lista.hidden && activo > -1) {
+				e.preventDefault();
+				elegir(visibles()[activo]);
+			} else if (e.key === 'Escape' || e.key === 'Tab') {
+				abrir(false);
+			}
+		});
+		lista.addEventListener('mousedown', function (e) {
+			var li = e.target.closest('li');
+			if (li) { e.preventDefault(); elegir(li); }
+		});
+		input.addEventListener('blur', function () { abrir(false); });
+	}
+
 	/* ---------- Formulario ---------- */
 	function iniciar(f) {
 		var estado = f.querySelector('[data-afm-estado]');
 		var boton = f.querySelector('.afm__boton');
 		var esperas = {};
 		var CAMPOS = TODOS.filter(function (n) { return f.elements[n]; });
+		var c = f.querySelector('[data-afm-combo]');
+		if (c) combo(c);
 
 		function quitarError(el) {
 			var c = el.closest('.afm__campo');

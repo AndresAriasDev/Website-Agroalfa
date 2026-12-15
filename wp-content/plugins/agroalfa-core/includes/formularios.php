@@ -94,14 +94,14 @@ function agroalfa_core_form_html( $tipo, $producto = '' ) {
 				<label for="<?php echo esc_attr( $uid ); ?>-empresa">Empresa <span aria-hidden="true">*</span></label>
 				<input type="text" id="<?php echo esc_attr( $uid ); ?>-empresa" name="empresa" required maxlength="120" autocomplete="organization">
 			</div>
-			<div class="afm__campo">
+			<div class="afm__campo afm__campo--combo">
 				<label for="<?php echo esc_attr( $uid ); ?>-pais">País <span aria-hidden="true">*</span></label>
-				<input type="text" id="<?php echo esc_attr( $uid ); ?>-pais" name="pais" required maxlength="60" autocomplete="country-name" list="<?php echo esc_attr( $uid ); ?>-paises" placeholder="Escriba su país">
-				<datalist id="<?php echo esc_attr( $uid ); ?>-paises">
+				<input type="text" id="<?php echo esc_attr( $uid ); ?>-pais" name="pais" required maxlength="60" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="<?php echo esc_attr( $uid ); ?>-paises" placeholder="Escriba su país" data-afm-combo>
+				<ul class="afm__lista" id="<?php echo esc_attr( $uid ); ?>-paises" role="listbox" hidden>
 					<?php foreach ( agroalfa_core_paises() as $p ) : ?>
-						<option value="<?php echo esc_attr( $p ); ?>"></option>
+						<li role="option"><?php echo esc_html( $p ); ?></li>
 					<?php endforeach; ?>
-				</datalist>
+				</ul>
 			</div>
 		</div>
 		<div class="afm__campo">
