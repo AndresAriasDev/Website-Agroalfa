@@ -49,7 +49,8 @@
 .afm__campo--check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--af-verde)}
 .afm__campo--check label{flex:1;font-weight:400}
 .afm__campo--check .afm__error{flex-basis:100%}
-.afm__campo--check.is-error input{outline:2px solid var(--af-error)}
+.afm__campo--check input{border-radius:6px}
+.afm__campo--check.is-error input{outline:2px solid var(--af-error);outline-offset:2px;border-radius:6px}
 .afm__campo--combo{position:relative}
 .afm__lista{position:absolute;top:100%;left:0;right:0;z-index:20;margin:4px 0 0!important;padding:6px!important;list-style:none!important;max-height:220px;overflow-y:auto;background:#fff;border:1.5px solid var(--af-borde);border-radius:10px;box-shadow:0 8px 24px rgba(16,40,28,.14)}
 .afm__lista[hidden]{display:none}
