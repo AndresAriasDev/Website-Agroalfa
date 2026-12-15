@@ -1,7 +1,7 @@
 (function () {
 	'use strict';
 
-	var TODOS = ['nombre', 'empresa', 'telefono', 'correo', 'departamento', 'pais', 'tipo_producto', 'registrado', 'mensaje', 'privacidad'];
+	var TODOS = ['nombre', 'empresa', 'telefono', 'correo', 'departamento', 'pais', 'registrado', 'mensaje', 'privacidad'];
 	var SEGUNDOS_MODAL = 8;
 	var ICONO = '<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#e5f6ee"/><path d="M32 50V30" stroke="#009764" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M32 33C32 22 24 16 14 16c0 11 7 18 18 17z" fill="#00AD69"/><path d="M32 29c0-9 6-15 17-15 0 10-6 16-17 15z" fill="#009764"/><path d="M24 50h16" stroke="#F98E2B" stroke-width="3.5" stroke-linecap="round"/></svg>';
 
@@ -82,6 +82,7 @@
 			if (nombre === 'nombre' && v.length < 3) return 'Escribe tu nombre completo.';
 			if (nombre === 'telefono' && v.replace(/\D/g, '').length < 8) return 'Escribe un teléfono válido.';
 			if (nombre === 'correo' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Escribe un correo válido.';
+			if (nombre === 'pais' && v.length < 3) return 'Escriba su país.';
 			if (nombre === 'empresa' && v.length < 2) return 'Escriba el nombre de la empresa.';
 			if (nombre === 'mensaje' && v.length < 5) return 'Cuéntanos en qué podemos ayudarte.';
 			return '';

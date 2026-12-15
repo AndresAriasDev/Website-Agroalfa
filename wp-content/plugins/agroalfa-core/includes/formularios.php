@@ -24,10 +24,6 @@ function agroalfa_core_form_firma( $ts ) {
 	return hash_hmac( 'sha256', (string) $ts, wp_salt( 'nonce' ) );
 }
 
-function agroalfa_core_tipos_producto() {
-	return array( 'Insecticidas', 'Herbicidas', 'Fungicidas', 'Nematicidas', 'Bioestimulantes y reguladores', 'Biológicos', 'Coadyuvantes', 'Fertilizantes', 'Otro' );
-}
-
 function agroalfa_core_registro_opciones() {
 	return array( 'si' => 'Sí', 'no' => 'No', 'no_se' => 'No lo sé' );
 }
@@ -37,7 +33,7 @@ function agroalfa_core_paises() {
 	return array(
 		'Alemania', 'Argentina', 'Australia', 'Bélgica', 'Bolivia', 'Brasil', 'Canadá', 'Chile', 'China', 'Colombia', 'Costa Rica', 'Dinamarca',
 		'Ecuador', 'El Salvador', 'España', 'Estados Unidos', 'Francia', 'Guatemala', 'Holanda (Países Bajos)', 'Honduras', 'India', 'Israel', 'Italia',
-		'Japón', 'México', 'Nicaragua', 'Panamá', 'Paraguay', 'Perú', 'Reino Unido', 'República Dominicana', 'Suiza', 'Turquía', 'Uruguay', 'Venezuela', 'Otro país',
+		'Japón', 'México', 'Nicaragua', 'Panamá', 'Paraguay', 'Perú', 'Reino Unido', 'República Dominicana', 'Suiza', 'Turquía', 'Uruguay', 'Venezuela',
 	);
 }
 
@@ -75,9 +71,8 @@ function agroalfa_core_form_html( $tipo, $producto = '' ) {
 		<?php endif; ?>
 		<div class="afm__trampa" aria-hidden="true"><label>No llenar este campo<input type="text" name="sitio_web" tabindex="-1" autocomplete="off"></label></div>
 
-		<h2 class="afm__titulo"><?php echo 'representacion' === $tipo ? '¿Busca un distribuidor en Nicaragua?' : ( 'cotizacion' === $tipo ? 'Solicitar cotización' : 'Contáctanos' ); ?></h2>
-		<?php if ( 'representacion' === $tipo ) : ?>
-			<p class="afm__producto">Complete el formulario y nuestro equipo se pondrá en contacto con usted.</p>
+		<?php if ( 'representacion' !== $tipo ) : ?>
+			<h2 class="afm__titulo"><?php echo 'cotizacion' === $tipo ? 'Solicitar cotización' : 'Contáctanos'; ?></h2>
 		<?php endif; ?>
 		<?php if ( 'cotizacion' === $tipo && $producto ) : ?>
 			<p class="afm__producto">Producto: <strong><?php echo esc_html( $producto ); ?></strong></p>
@@ -99,7 +94,15 @@ function agroalfa_core_form_html( $tipo, $producto = '' ) {
 				<label for="<?php echo esc_attr( $uid ); ?>-empresa">Empresa <span aria-hidden="true">*</span></label>
 				<input type="text" id="<?php echo esc_attr( $uid ); ?>-empresa" name="empresa" required maxlength="120" autocomplete="organization">
 			</div>
-			<?php agroalfa_core_form_campo_select( $uid, 'pais', 'País', 'Seleccione el país', array_combine( agroalfa_core_paises(), agroalfa_core_paises() ) ); ?>
+			<div class="afm__campo">
+				<label for="<?php echo esc_attr( $uid ); ?>-pais">País <span aria-hidden="true">*</span></label>
+				<input type="text" id="<?php echo esc_attr( $uid ); ?>-pais" name="pais" required maxlength="60" autocomplete="country-name" list="<?php echo esc_attr( $uid ); ?>-paises" placeholder="Escriba su país">
+				<datalist id="<?php echo esc_attr( $uid ); ?>-paises">
+					<?php foreach ( agroalfa_core_paises() as $p ) : ?>
+						<option value="<?php echo esc_attr( $p ); ?>"></option>
+					<?php endforeach; ?>
+				</datalist>
+			</div>
 		</div>
 		<div class="afm__campo">
 			<label for="<?php echo esc_attr( $uid ); ?>-web">Sitio web de la empresa</label>
@@ -116,7 +119,6 @@ function agroalfa_core_form_html( $tipo, $producto = '' ) {
 			</div>
 		</div>
 		<?php
-		agroalfa_core_form_campo_select( $uid, 'tipo_producto', 'Tipo de producto', 'Seleccione el tipo', array_combine( agroalfa_core_tipos_producto(), agroalfa_core_tipos_producto() ) );
 		agroalfa_core_form_campo_select( $uid, 'registrado', '¿El producto ya está registrado en Nicaragua?', 'Seleccione una opción', agroalfa_core_registro_opciones() );
 		?>
 		<div class="afm__campo">
@@ -238,7 +240,6 @@ function agroalfa_core_form_enviar() {
 		$d['empresa']       = sanitize_text_field( wp_unslash( $_POST['empresa'] ?? '' ) );
 		$d['pais']          = sanitize_text_field( wp_unslash( $_POST['pais'] ?? '' ) );
 		$d['sitio']         = esc_url_raw( wp_unslash( $_POST['sitio'] ?? '' ), array( 'http', 'https' ) );
-		$d['tipo_producto'] = sanitize_text_field( wp_unslash( $_POST['tipo_producto'] ?? '' ) );
 		$d['registrado']    = sanitize_key( $_POST['registrado'] ?? '' );
 		$d['departamento']  = $d['pais'];
 		if ( '' === $d['sitio'] && ! empty( $_POST['sitio'] ) ) {
@@ -260,11 +261,8 @@ function agroalfa_core_form_enviar() {
 		if ( mb_strlen( $d['empresa'] ) < 2 ) {
 			$errores['empresa'] = 'Escriba el nombre de la empresa.';
 		}
-		if ( ! in_array( $d['pais'], agroalfa_core_paises(), true ) ) {
-			$errores['pais'] = 'Seleccione un país.';
-		}
-		if ( ! in_array( $d['tipo_producto'], agroalfa_core_tipos_producto(), true ) ) {
-			$errores['tipo_producto'] = 'Seleccione el tipo de producto.';
+		if ( mb_strlen( $d['pais'] ) < 3 ) {
+			$errores['pais'] = 'Escriba su país.';
 		}
 		if ( ! isset( agroalfa_core_registro_opciones()[ $d['registrado'] ] ) ) {
 			$errores['registrado'] = 'Seleccione una opción.';
@@ -295,7 +293,7 @@ function agroalfa_core_form_enviar() {
 
 	if ( $rep ) {
 		$asunto = 'Nueva solicitud de representación: ' . $d['empresa'] . ' - ' . $d['nombre'];
-		$cuerpo = "Nombre: {$d['nombre']}\nCargo: {$d['cargo']}\nEmpresa: {$d['empresa']}\nPaís: {$d['pais']}\nSitio web: {$d['sitio']}\nTeléfono: {$d['telefono']}\nCorreo: {$d['correo']}\nTipo de producto: {$d['tipo_producto']}\nRegistrado en Nicaragua: " . agroalfa_core_registro_opciones()[ $d['registrado'] ] . "\n";
+		$cuerpo = "Nombre: {$d['nombre']}\nCargo: {$d['cargo']}\nEmpresa: {$d['empresa']}\nPaís: {$d['pais']}\nSitio web: {$d['sitio']}\nTeléfono: {$d['telefono']}\nCorreo: {$d['correo']}\nRegistrado en Nicaragua: " . agroalfa_core_registro_opciones()[ $d['registrado'] ] . "\n";
 	} else {
 		$asunto = ( 'cotizacion' === $tipo ? 'Nueva cotización: ' . $d['producto'] : 'Nueva consulta de contacto' ) . ' - ' . $d['nombre'];
 		$cuerpo = "Nombre: {$d['nombre']}\nTeléfono: {$d['telefono']}\nCorreo: {$d['correo']}\nDepartamento: {$d['departamento']}\n";

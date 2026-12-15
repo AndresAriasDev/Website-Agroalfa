@@ -69,7 +69,7 @@ function agroalfa_core_consulta_crear( array $d ) {
 	foreach ( array( 'telefono', 'correo', 'departamento', 'formulario', 'producto' ) as $k ) {
 		update_post_meta( $id, $k, $d[ $k ] );
 	}
-	foreach ( array( 'cargo', 'empresa', 'pais', 'sitio', 'tipo_producto', 'registrado' ) as $k ) {
+	foreach ( array( 'cargo', 'empresa', 'pais', 'sitio', 'registrado' ) as $k ) {
 		if ( ! empty( $d[ $k ] ) ) {
 			update_post_meta( $id, $k, $d[ $k ] );
 		}
@@ -214,7 +214,6 @@ function agroalfa_core_consulta_metabox_html( $post ) {
 		'Cargo'        => $m( 'cargo' ),
 		'País'         => $m( 'pais' ),
 		'Sitio web'    => $m( 'sitio' ),
-		'Tipo de producto' => $m( 'tipo_producto' ),
 		'Registrado en Nicaragua' => ( agroalfa_core_registro_opciones()[ $m( 'registrado' ) ] ?? '' ),
 		'Mensaje'      => $post->post_content,
 		'Recibida'     => get_the_date( 'd/m/Y H:i', $post ),
@@ -318,7 +317,7 @@ function agroalfa_core_consulta_exportar() {
 	header( 'Content-Disposition: attachment; filename="consultas-agroalfa-' . gmdate( 'Y-m-d' ) . '.csv"' );
 	$out = fopen( 'php://output', 'w' );
 	fwrite( $out, "\xEF\xBB\xBF" ); // BOM para que Excel lea las tildes.
-	fputcsv( $out, array( 'Fecha', 'Nombre', 'Teléfono', 'Correo', 'Departamento / País', 'Formulario', 'Producto', 'Empresa', 'Cargo', 'Sitio web', 'Tipo de producto', 'Registrado en Nicaragua', 'Mensaje', 'Estado' ) );
+	fputcsv( $out, array( 'Fecha', 'Nombre', 'Teléfono', 'Correo', 'Departamento / País', 'Formulario', 'Producto', 'Empresa', 'Cargo', 'Sitio web', 'Registrado en Nicaragua', 'Mensaje', 'Estado' ) );
 	$estados = agroalfa_core_consulta_estados();
 	foreach ( get_posts( $args ) as $p ) {
 		$m = function ( $k ) use ( $p ) {
@@ -337,7 +336,6 @@ function agroalfa_core_consulta_exportar() {
 				$m( 'empresa' ),
 				$m( 'cargo' ),
 				$m( 'sitio' ),
-				$m( 'tipo_producto' ),
 				agroalfa_core_registro_opciones()[ get_post_meta( $p->ID, 'registrado', true ) ] ?? '',
 				agroalfa_core_csv_seguro( $p->post_content ),
 				$estados[ get_post_meta( $p->ID, 'estado', true ) ?: 'nueva' ] ?? '',
