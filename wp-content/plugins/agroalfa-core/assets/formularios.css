@@ -44,3 +44,9 @@
 /* Sin el fondo de color del autocompletado del navegador */
 .afm input:-webkit-autofill,.afm input:-webkit-autofill:hover,.afm input:-webkit-autofill:focus,.afm textarea:-webkit-autofill,.afm select:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #fff inset!important;box-shadow:0 0 0 1000px #fff inset!important;-webkit-text-fill-color:#1b2a23!important;caret-color:#1b2a23;transition:background-color 99999s ease-in-out 0s}
 .afm input:autofill{box-shadow:0 0 0 1000px #fff inset!important;-webkit-text-fill-color:#1b2a23!important}
+
+.afm__campo--check{flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:6px 10px}
+.afm__campo--check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--af-verde)}
+.afm__campo--check label{flex:1;font-weight:400}
+.afm__campo--check .afm__error{flex-basis:100%}
+.afm__campo--check.is-error input{outline:2px solid var(--af-error)}
