@@ -33,12 +33,6 @@ function agroalfa_core_blog_categoria( $id ) {
 	return $cats[0];
 }
 
-function agroalfa_core_blog_minutos( $id ) {
-	$texto    = wp_strip_all_tags( strip_shortcodes( (string) get_post_field( 'post_content', $id ) ) );
-	$palabras = preg_match_all( '/[\p{L}\p{N}]+/u', $texto );
-	return max( 1, (int) ceil( $palabras / 200 ) );
-}
-
 function agroalfa_core_blog_fecha( $id ) {
 	return get_the_date( 'j \d\e F \d\e Y', $id );
 }
@@ -122,18 +116,35 @@ function agroalfa_core_blog_relacionados_shortcode( $atts ) {
 			'no_found_rows'       => true,
 		)
 	);
+	if ( count( $posts ) < 3 ) {
+		$posts = array_merge(
+			$posts,
+			get_posts(
+				array(
+					'post_type'           => 'post',
+					'post_status'         => 'publish',
+					'posts_per_page'      => 3 - count( $posts ),
+					'post__not_in'        => array_merge( array( $id ), wp_list_pluck( $posts, 'ID' ) ),
+					'has_password'        => false,
+					'ignore_sticky_posts' => true,
+					'no_found_rows'       => true,
+				)
+			)
+		);
+	}
 	if ( ! $posts ) {
 		return '';
 	}
 	wp_enqueue_style( 'agroalfa-blog' );
 	$html = '';
 	foreach ( $posts as $p ) {
+		$pcat  = has_category( (int) $cat->term_id, $p ) ? $cat : agroalfa_core_blog_categoria( $p->ID );
 		$img   = get_the_post_thumbnail( $p, 'thumbnail', array( 'loading' => 'lazy', 'alt' => '' ) );
 		$html .= '<li><a href="' . esc_url( get_permalink( $p ) ) . '">'
 			. '<span class="agb-rel__img">' . $img . '</span>'
-			. '<span class="agb-rel__info"><span class="agb-rel__cat">' . esc_html( $cat->name ) . '</span>'
+			. '<span class="agb-rel__info"><span class="agb-rel__cat">' . esc_html( $pcat ? $pcat->name : '' ) . '</span>'
 			. '<span class="agb-rel__titulo">' . wp_kses( get_the_title( $p ), array() ) . '</span>'
-			. '<span class="agb-rel__meta">' . esc_html( agroalfa_core_blog_fecha( $p->ID ) ) . ' · ' . (int) agroalfa_core_blog_minutos( $p->ID ) . ' min de lectura</span>'
+			. '<span class="agb-rel__meta">' . esc_html( agroalfa_core_blog_fecha( $p->ID ) ) . '</span>'
 			. '</span></a></li>';
 	}
 	$titulo = '' !== $atts['titulo'] ? '<h3 class="agb-rel__encabezado">' . esc_html( $atts['titulo'] ) . '</h3>' : '';
