@@ -215,3 +215,8 @@ function agroalfa_core_blog_menu() {
 	}
 }
 add_action( 'admin_menu', 'agroalfa_core_blog_menu', 999 );
+
+function agroalfa_core_blog_sin_constructor( $tipos ) {
+	return is_admin() ? array_values( array_diff( $tipos, array( 'post' ) ) ) : $tipos;
+}
+add_filter( 'et_builder_post_types', 'agroalfa_core_blog_sin_constructor' );
