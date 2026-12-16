@@ -1,7 +1,7 @@
 (function () {
 	'use strict';
 
-	var TODOS = ['nombre', 'empresa', 'telefono', 'correo', 'departamento', 'pais', 'tipo_producto', 'registrado', 'mensaje', 'privacidad'];
+	var TODOS = ['nombre', 'empresa', 'telefono', 'correo', 'departamento', 'pais', 'registrado', 'mensaje', 'privacidad'];
 	var SEGUNDOS_MODAL = 8;
 	var ICONO = '<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#e5f6ee"/><path d="M32 50V30" stroke="#009764" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M32 33C32 22 24 16 14 16c0 11 7 18 18 17z" fill="#00AD69"/><path d="M32 29c0-9 6-15 17-15 0 10-6 16-17 15z" fill="#009764"/><path d="M24 50h16" stroke="#F98E2B" stroke-width="3.5" stroke-linecap="round"/></svg>';
 
@@ -47,12 +47,66 @@
 		temporizador = setTimeout(cerrarModal, SEGUNDOS_MODAL * 1000);
 	}
 
+	/* ---------- Autocompletado propio (país) ---------- */
+	function norm(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+	function combo(input) {
+		var lista = input.parentNode.querySelector('.afm__lista');
+		var items = [].slice.call(lista.children);
+		var activo = -1;
+		function visibles() { return items.filter(function (li) { return !li.hidden; }); }
+		function marcar(n) {
+			var v = visibles();
+			items.forEach(function (li) { li.classList.remove('is-activo'); });
+			activo = v.length ? (n + v.length) % v.length : -1;
+			if (activo > -1) { v[activo].classList.add('is-activo'); v[activo].scrollIntoView({ block: 'nearest' }); }
+		}
+		function abrir(si) {
+			lista.hidden = !si;
+			input.setAttribute('aria-expanded', si ? 'true' : 'false');
+			if (!si) activo = -1;
+		}
+		function filtrar() {
+			var q = norm(input.value.trim());
+			items.forEach(function (li) { li.hidden = q !== '' && norm(li.textContent).indexOf(q) !== 0 && norm(li.textContent).indexOf(' ' + q) < 0; });
+			activo = -1;
+			items.forEach(function (li) { li.classList.remove('is-activo'); });
+			var exacto = q !== '' && items.some(function (li) { return norm(li.textContent) === q; });
+			abrir(!exacto && visibles().length > 0);
+		}
+		function elegir(li) {
+			input.value = li.textContent;
+			abrir(false);
+			input.dispatchEvent(new Event('input', { bubbles: true }));
+		}
+		input.addEventListener('input', filtrar);
+		input.addEventListener('focus', filtrar);
+		input.addEventListener('keydown', function (e) {
+			if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+				e.preventDefault();
+				if (lista.hidden) filtrar();
+				marcar(activo + (e.key === 'ArrowDown' ? 1 : -1));
+			} else if (e.key === 'Enter' && !lista.hidden && activo > -1) {
+				e.preventDefault();
+				elegir(visibles()[activo]);
+			} else if (e.key === 'Escape' || e.key === 'Tab') {
+				abrir(false);
+			}
+		});
+		lista.addEventListener('mousedown', function (e) {
+			var li = e.target.closest('li');
+			if (li) { e.preventDefault(); elegir(li); }
+		});
+		input.addEventListener('blur', function () { abrir(false); });
+	}
+
 	/* ---------- Formulario ---------- */
 	function iniciar(f) {
 		var estado = f.querySelector('[data-afm-estado]');
 		var boton = f.querySelector('.afm__boton');
 		var esperas = {};
 		var CAMPOS = TODOS.filter(function (n) { return f.elements[n]; });
+		var c = f.querySelector('[data-afm-combo]');
+		if (c) combo(c);
 
 		function quitarError(el) {
 			var c = el.closest('.afm__campo');
@@ -82,6 +136,7 @@
 			if (nombre === 'nombre' && v.length < 3) return 'Escribe tu nombre completo.';
 			if (nombre === 'telefono' && v.replace(/\D/g, '').length < 8) return 'Escribe un teléfono válido.';
 			if (nombre === 'correo' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Escribe un correo válido.';
+			if (nombre === 'pais' && v.length < 3) return 'Escriba su país.';
 			if (nombre === 'empresa' && v.length < 2) return 'Escriba el nombre de la empresa.';
 			if (nombre === 'mensaje' && v.length < 5) return 'Cuéntanos en qué podemos ayudarte.';
 			return '';
