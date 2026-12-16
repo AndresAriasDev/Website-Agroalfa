@@ -11,11 +11,6 @@
 .agb-meta__item svg{flex:none;width:18px;height:18px}
 .agb-meta time,.agb-meta__item span{color:#fff}
 
-.agb-compartir{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.agb-compartir__texto{font-weight:700;color:#231F20}
-.agb-compartir a,.agb-compartir button{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 16px;border:1px solid #dcdfe2;border-radius:10px;background:#fff;color:#231F20;font:inherit;font-size:15px;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer;transition:border-color .15s,color .15s}
-.agb-compartir a:hover,.agb-compartir button:hover{border-color:#00AD69;color:#00AD69}
-
 .agb-rel__encabezado{margin:0;padding:0 0 16px;font-size:20px;font-weight:700;color:#231F20}
 .agb-rel ul{display:grid;gap:18px;margin:0;padding:0 !important;list-style:none !important}
 .agb-rel li{margin:0}
@@ -52,5 +47,4 @@ body.single-post .et_pb_post_content ul.is-style-agroalfa-checks li::before{cont
 body.single-post .et_pb_post_content{font-size:16px}
 body.single-post .et_pb_post_content h2{font-size:22px}
 body.single-post .et_pb_post_content h3{font-size:19px}
-.agb-compartir__texto{flex-basis:100%}
 }

@@ -7,7 +7,6 @@ const AGROALFA_BLOG_AUTOR = 'Equipo técnico Agroalfa';
 
 function agroalfa_core_blog_assets() {
 	wp_register_style( 'agroalfa-blog', AGROALFA_CORE_URL . 'assets/blog.css', array(), filemtime( AGROALFA_CORE_DIR . 'assets/blog.css' ) );
-	wp_register_script( 'agroalfa-blog', AGROALFA_CORE_URL . 'assets/blog.js', array(), filemtime( AGROALFA_CORE_DIR . 'assets/blog.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	if ( is_singular( 'post' ) ) {
 		wp_enqueue_style( 'agroalfa-blog' );
 	}
@@ -73,29 +72,6 @@ function agroalfa_core_entrada_meta_shortcode() {
 		. '<span class="agb-meta__item">' . $i_autor . '<span>' . esc_html( AGROALFA_BLOG_AUTOR ) . '</span></span></div>';
 }
 add_shortcode( 'agroalfa_entrada_meta', 'agroalfa_core_entrada_meta_shortcode' );
-
-function agroalfa_core_compartir_shortcode() {
-	$id = agroalfa_core_blog_id();
-	if ( ! $id ) {
-		return '';
-	}
-	wp_enqueue_style( 'agroalfa-blog' );
-	wp_enqueue_script( 'agroalfa-blog' );
-	$url    = get_permalink( $id );
-	$titulo = html_entity_decode( wp_strip_all_tags( get_the_title( $id ) ), ENT_QUOTES, 'UTF-8' );
-	$fb     = 'https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode( $url );
-	$wa     = 'https://wa.me/?text=' . rawurlencode( $titulo . ' ' . $url );
-
-	$i_fb   = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v1.8H8v3.3h2.5V21H14v-9.2h2.6l.4-3.3h-3z"/></svg>';
-	$i_wa   = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6L3 21z"/><path d="M9 8.8c0 3.400 2.800 6.200 6.200 6.200l.3-1.700-2-.9-.9 1a5 5 0 0 1-2.200-2.200l1-.9-.9-2z"/></svg>';
-	$i_link = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.500.5l3-3a5 5 0 0 0-7-7l-1.700 1.700"/><path d="M14 11a5 5 0 0 0-7.500-.5l-3 3a5 5 0 0 0 7 7l1.700-1.700"/></svg>';
-
-	return '<div class="agb-compartir"><span class="agb-compartir__texto">Compartir</span>'
-		. '<a href="' . esc_url( $fb ) . '" target="_blank" rel="noopener nofollow">' . $i_fb . '<span>Facebook</span></a>'
-		. '<a href="' . esc_url( $wa ) . '" target="_blank" rel="noopener nofollow">' . $i_wa . '<span>WhatsApp</span></a>'
-		. '<button type="button" data-agb-copiar="' . esc_url( $url ) . '">' . $i_link . '<span aria-live="polite">Copiar enlace</span></button></div>';
-}
-add_shortcode( 'agroalfa_compartir', 'agroalfa_core_compartir_shortcode' );
 
 function agroalfa_core_blog_relacionados_shortcode( $atts ) {
 	$atts = shortcode_atts( array( 'titulo' => 'Artículos relacionados' ), $atts, 'agroalfa_relacionados' );
