@@ -5,8 +5,11 @@
 .agb-migas a:hover{text-decoration:underline}
 .agb-migas [aria-current]{opacity:.8}
 
-.agb-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;font-size:15px;line-height:1.5}
-.agb-meta>*+*::before{content:"·";margin:0 10px}
+.agb-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;color:#fff !important;font-family:inherit;font-size:16px;font-weight:500;line-height:1.4;letter-spacing:.01em}
+.agb-meta__item{display:inline-flex;align-items:center;gap:9px;color:#fff}
+.agb-meta__item+.agb-meta__item{position:relative}
+.agb-meta__item svg{flex:none;width:18px;height:18px}
+.agb-meta time,.agb-meta__item span{color:#fff}
 
 .agb-compartir{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .agb-compartir__texto{font-weight:700;color:#231F20}

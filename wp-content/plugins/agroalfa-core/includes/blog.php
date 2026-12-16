@@ -73,9 +73,10 @@ function agroalfa_core_entrada_meta_shortcode() {
 		return '';
 	}
 	wp_enqueue_style( 'agroalfa-blog' );
-	return '<div class="agb-meta"><time datetime="' . esc_attr( get_the_date( 'c', $id ) ) . '">' . esc_html( agroalfa_core_blog_fecha( $id ) ) . '</time>'
-		. '<span>' . esc_html( AGROALFA_BLOG_AUTOR ) . '</span>'
-		. '<span>' . (int) agroalfa_core_blog_minutos( $id ) . ' min de lectura</span></div>';
+	$i_fecha = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></svg>';
+	$i_autor = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>';
+	return '<div class="agb-meta"><span class="agb-meta__item">' . $i_fecha . '<time datetime="' . esc_attr( get_the_date( 'c', $id ) ) . '">' . esc_html( agroalfa_core_blog_fecha( $id ) ) . '</time></span>'
+		. '<span class="agb-meta__item">' . $i_autor . '<span>' . esc_html( AGROALFA_BLOG_AUTOR ) . '</span></span></div>';
 }
 add_shortcode( 'agroalfa_entrada_meta', 'agroalfa_core_entrada_meta_shortcode' );
 
