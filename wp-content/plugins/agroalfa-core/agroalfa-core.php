@@ -17,10 +17,6 @@ define( 'AGROALFA_CORE_VERSION', '1.0.0' );
 define( 'AGROALFA_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AGROALFA_CORE_URL', plugin_dir_url( __FILE__ ) );
 
-/**
- * Guarda los grupos de campos de ACF en la carpeta acf-json del plugin,
- * en vez de la carpeta por defecto del tema, para que viajen con el plugin.
- */
 function agroalfa_core_acf_json_save_point( $path ) {
 	return AGROALFA_CORE_DIR . 'acf-json';
 }
@@ -33,10 +29,6 @@ function agroalfa_core_acf_json_load_point( $paths ) {
 }
 add_filter( 'acf/settings/load_json', 'agroalfa_core_acf_json_load_point' );
 
-/**
- * Punto unico de carga de los modulos propios (includes/).
- * Cada issue agrega aqui su archivo cuando corresponda.
- */
 function agroalfa_core_load_includes() {
 	require_once AGROALFA_CORE_DIR . 'includes/cpt-producto.php';
 	require_once AGROALFA_CORE_DIR . 'includes/taxonomias-producto.php';
@@ -62,10 +54,6 @@ function agroalfa_core_load_includes() {
 }
 add_action( 'plugins_loaded', 'agroalfa_core_load_includes' );
 
-/**
- * Al activar el plugin: registra CPT y taxonomias, carga familias,
- * subfamilias y cultivos, crea los productos de ejemplo y las sucursales.
- */
 function agroalfa_core_activar() {
 	require_once AGROALFA_CORE_DIR . 'includes/taxonomias-producto.php';
 	require_once AGROALFA_CORE_DIR . 'includes/terminos-producto.php';

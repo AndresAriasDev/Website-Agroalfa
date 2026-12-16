@@ -3,15 +3,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/**
- * Blog con entradas nativas de WordPress.
- * Shortcodes para la plantilla de la entrada (sin titulo de pagina ni imagen, eso lo pone Divi):
- *   [agroalfa_migas]         Inicio > Blog > Categoria > titulo
- *   [agroalfa_entrada_meta]  fecha, autor fijo y minutos de lectura
- *   [agroalfa_compartir]     Facebook, WhatsApp y copiar enlace
- *   [agroalfa_relacionados]  3 entradas de la misma categoria
- */
-
 const AGROALFA_BLOG_AUTOR = 'Equipo técnico Agroalfa';
 
 function agroalfa_core_blog_assets() {
@@ -23,13 +14,11 @@ function agroalfa_core_blog_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'agroalfa_core_blog_assets' );
 
-/** ID de la entrada actual, o 0 si no se esta viendo una entrada. */
 function agroalfa_core_blog_id() {
 	$id = is_singular( 'post' ) ? (int) get_queried_object_id() : (int) get_the_ID();
 	return $id && 'post' === get_post_type( $id ) ? $id : 0;
 }
 
-/** Categoria principal: la primera que no sea la categoria por defecto. */
 function agroalfa_core_blog_categoria( $id ) {
 	$cats = get_the_category( $id );
 	if ( ! $cats ) {
@@ -151,11 +140,9 @@ function agroalfa_core_blog_relacionados_shortcode( $atts ) {
 }
 add_shortcode( 'agroalfa_relacionados', 'agroalfa_core_blog_relacionados_shortcode' );
 
-/** Estilo "Checks verdes" para el bloque Lista del editor. */
 function agroalfa_core_blog_estilo_lista() {
 	register_block_style( 'core/list', array( 'name' => 'agroalfa-checks', 'label' => 'Checks verdes' ) );
 
-	// Plantilla precargada al crear una entrada nueva.
 	$tipo = get_post_type_object( 'post' );
 	if ( $tipo ) {
 		$tipo->template = array(
@@ -175,10 +162,6 @@ function agroalfa_core_blog_estilo_lista() {
 }
 add_action( 'init', 'agroalfa_core_blog_estilo_lista' );
 
-/**
- * Rol "Editor de blog": solo Entradas y Medios.
- * Se crea una vez (no depende de reactivar el plugin).
- */
 function agroalfa_core_blog_rol() {
 	if ( '1' === get_option( 'agroalfa_rol_blog' ) ) {
 		return;
@@ -214,10 +197,6 @@ function agroalfa_core_es_editor_blog() {
 	return $u && in_array( 'editor_blog', (array) $u->roles, true ) && ! $u->has_cap( 'manage_options' );
 }
 
-/**
- * Productos, sucursales y consultas usan los permisos de "post": sin esto el
- * Editor de blog podria verlos y editarlos. Se les cambia el permiso solo para ese rol.
- */
 function agroalfa_core_blog_bloquear_tipos( $args, $tipo ) {
 	if ( ! empty( $args['_builtin'] ) || in_array( $tipo, array( 'post', 'attachment' ), true ) || ! agroalfa_core_es_editor_blog() ) {
 		return $args;
