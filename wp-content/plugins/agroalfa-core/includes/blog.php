@@ -116,12 +116,12 @@ function agroalfa_core_blog_relacionados_shortcode( $atts ) {
 	foreach ( $posts as $p ) {
 		$pcat  = has_category( (int) $cat->term_id, $p ) ? $cat : agroalfa_core_blog_categoria( $p->ID );
 		$img   = get_the_post_thumbnail( $p, 'thumbnail', array( 'loading' => 'lazy', 'alt' => '' ) );
-		$html .= '<li><a href="' . esc_url( get_permalink( $p ) ) . '">'
+		$html .= '<li>'
 			. '<span class="agb-rel__img">' . $img . '</span>'
-			. '<span class="agb-rel__info"><span class="agb-rel__cat">' . esc_html( $pcat ? $pcat->name : '' ) . '</span>'
-			. '<span class="agb-rel__titulo">' . wp_kses( get_the_title( $p ), array() ) . '</span>'
+			. '<span class="agb-rel__info">' . ( $pcat ? '<a class="agb-rel__cat" href="' . esc_url( get_category_link( $pcat ) ) . '">' . esc_html( $pcat->name ) . '</a>' : '' )
+			. '<span class="agb-rel__titulo"><a class="agb-rel__enlace" href="' . esc_url( get_permalink( $p ) ) . '">' . wp_kses( get_the_title( $p ), array() ) . '</a></span>'
 			. '<span class="agb-rel__meta">' . esc_html( agroalfa_core_blog_fecha( $p->ID ) ) . '</span>'
-			. '</span></a></li>';
+			. '</span></li>';
 	}
 	$titulo = '' !== $atts['titulo'] ? '<h3 class="agb-rel__encabezado">' . esc_html( $atts['titulo'] ) . '</h3>' : '';
 	return '<aside class="agb-rel">' . $titulo . '<ul>' . $html . '</ul></aside>';
