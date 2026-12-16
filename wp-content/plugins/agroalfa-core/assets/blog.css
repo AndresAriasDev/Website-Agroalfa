@@ -43,9 +43,9 @@ body.single-post .et_pb_post_content figure{margin:1.6em 0}
 body.single-post .et_pb_post_content figcaption{margin-top:8px;font-size:14px;color:#6b6b6b;text-align:center}
 body.single-post .et_pb_post_content blockquote{margin:1.6em 0;padding:4px 0 4px 18px;border-left:3px solid #F98E2B}
 
-body.single-post .et_pb_post_content ul.is-style-agroalfa-checks{padding:0;list-style:none}
-body.single-post .et_pb_post_content ul.is-style-agroalfa-checks li{position:relative;padding-left:34px;margin:0 0 .75em;list-style:none}
-body.single-post .et_pb_post_content ul.is-style-agroalfa-checks li::before{content:"";position:absolute;left:0;top:.15em;width:22px;height:22px;border-radius:50%;background:#00AD69 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/13px no-repeat}
+body.single-post .et_pb_post_content ul{padding:0 !important;list-style:none !important}
+body.single-post .et_pb_post_content ul>li{position:relative;padding-left:34px;margin:0 0 .75em;list-style:none !important}
+body.single-post .et_pb_post_content ul>li::before{content:"";position:absolute;left:0;top:.15em;width:22px;height:22px;border-radius:50%;background:#00AD69 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/13px no-repeat}
 
 @media (max-width:600px){
 body.single-post .et_pb_post_content{font-size:16px}
