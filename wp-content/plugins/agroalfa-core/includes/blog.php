@@ -7,7 +7,7 @@ const AGROALFA_BLOG_AUTOR = 'Equipo técnico Agroalfa';
 
 function agroalfa_core_blog_assets() {
 	wp_register_style( 'agroalfa-blog', AGROALFA_CORE_URL . 'assets/blog.css', array(), filemtime( AGROALFA_CORE_DIR . 'assets/blog.css' ) );
-	if ( is_singular( 'post' ) ) {
+	if ( is_singular( 'post' ) || is_home() || is_category() || is_tag() ) {
 		wp_enqueue_style( 'agroalfa-blog' );
 	}
 }
@@ -127,6 +127,82 @@ function agroalfa_core_blog_relacionados_shortcode( $atts ) {
 	return '<aside class="agb-rel">' . $titulo . '<ul>' . $html . '</ul></aside>';
 }
 add_shortcode( 'agroalfa_relacionados', 'agroalfa_core_blog_relacionados_shortcode' );
+
+function agroalfa_core_blog_paginacion( $total, $actual, $base ) {
+	if ( $total < 2 ) {
+		return '';
+	}
+	$url = function ( $n ) use ( $base ) {
+		return $n > 1 ? add_query_arg( 'pag', $n, $base ) : $base;
+	};
+	$flecha = function ( $n, $etiqueta, $d ) use ( $url ) {
+		return '<li><a href="' . esc_url( $url( $n ) ) . '" aria-label="' . esc_attr( $etiqueta ) . '"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="' . $d . '" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>';
+	};
+	$html = $actual > 1 ? $flecha( $actual - 1, 'Página anterior', 'M15 5l-7 7 7 7' ) : '';
+	for ( $i = 1; $i <= $total; $i++ ) {
+		$html .= $i === $actual
+			? '<li><span aria-current="page">' . $i . '</span></li>'
+			: '<li><a href="' . esc_url( $url( $i ) ) . '">' . $i . '</a></li>';
+	}
+	if ( $actual < $total ) {
+		$html .= $flecha( $actual + 1, 'Página siguiente', 'M9 5l7 7-7 7' );
+	}
+	return '<nav class="agb-paginas" aria-label="Paginación"><ul>' . $html . '</ul></nav>';
+}
+
+function agroalfa_core_blog_lista_shortcode( $atts ) {
+	$atts   = shortcode_atts( array( 'por_pagina' => 9 ), $atts, 'agroalfa_blog' );
+	$pagina = isset( $_GET['pag'] ) ? max( 1, (int) $_GET['pag'] ) : 1;
+	$args   = array(
+		'post_type'           => 'post',
+		'post_status'         => 'publish',
+		'posts_per_page'      => max( 1, min( 48, (int) $atts['por_pagina'] ) ),
+		'paged'               => $pagina,
+		'has_password'        => false,
+		'ignore_sticky_posts' => true,
+	);
+	$fija = null;
+	$blog = (int) get_option( 'page_for_posts' );
+	$base = $blog ? get_permalink( $blog ) : home_url( '/blog/' );
+	if ( is_category() ) {
+		$fija        = get_queried_object();
+		$args['cat'] = (int) $fija->term_id;
+		$base        = get_category_link( $fija );
+	} elseif ( is_tag() ) {
+		$args['tag_id'] = (int) get_queried_object_id();
+		$base           = get_tag_link( get_queried_object_id() );
+	} elseif ( is_page() ) {
+		$base = get_permalink( get_queried_object_id() );
+	}
+	$q     = new WP_Query( $args );
+	$total = (int) $q->max_num_pages;
+	if ( ! $q->posts && $pagina > 1 ) {
+		$args['paged'] = 1;
+		$q             = new WP_Query( $args );
+		$total         = (int) $q->max_num_pages;
+		if ( $total > 1 ) {
+			$args['paged'] = $total;
+			$q             = new WP_Query( $args );
+		}
+	}
+	wp_enqueue_style( 'agroalfa-blog' );
+	if ( ! $q->posts ) {
+		return '<p class="agb-vacio">Todavía no hay artículos publicados aquí.</p>';
+	}
+	$html = '';
+	foreach ( $q->posts as $p ) {
+		$cat   = $fija && has_category( (int) $fija->term_id, $p ) ? $fija : agroalfa_core_blog_categoria( $p->ID );
+		$img   = get_the_post_thumbnail( $p, 'medium_large', array( 'loading' => 'lazy', 'decoding' => 'async', 'alt' => '', 'sizes' => '(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 360px' ) );
+		$html .= '<li>'
+			. '<span class="agb-card__img">' . $img . '</span>'
+			. '<span class="agb-card__info">' . ( $cat ? '<a class="agb-card__cat" href="' . esc_url( get_category_link( $cat ) ) . '">' . esc_html( $cat->name ) . '</a>' : '' )
+			. '<span class="agb-card__titulo"><a class="agb-card__enlace" href="' . esc_url( get_permalink( $p ) ) . '">' . wp_kses( get_the_title( $p ), array() ) . '</a></span>'
+			. '<span class="agb-card__fecha">' . esc_html( agroalfa_core_blog_fecha( $p->ID ) ) . '</span>'
+			. '</span></li>';
+	}
+	return '<div class="agb-lista"><ul class="agb-grid">' . $html . '</ul>' . agroalfa_core_blog_paginacion( $total, max( 1, (int) $q->get( 'paged' ) ), $base ) . '</div>';
+}
+add_shortcode( 'agroalfa_blog', 'agroalfa_core_blog_lista_shortcode' );
 
 function agroalfa_core_blog_estilo_lista() {
 	register_block_style( 'core/list', array( 'name' => 'agroalfa-checks', 'label' => 'Checks verdes' ) );
