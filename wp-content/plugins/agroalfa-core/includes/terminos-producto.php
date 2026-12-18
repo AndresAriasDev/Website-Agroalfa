@@ -42,6 +42,13 @@ function agroalfa_core_familias_producto() {
 			'Aditivos',
 			'Protectores solares',
 		),
+		'Maquinaria y equipos'                => array(
+			'Equipos de preparación de suelos',
+			'Equipos de pulverización',
+			'Equipos de siembra',
+			'Equipos de cosecha',
+			'Repuestos agrícolas',
+		),
 	);
 }
 
