@@ -124,7 +124,6 @@ function agroalfa_core_catalogo_base_term( $slug ) {
 }
 
 /**
- * Familias y cultivos que tienen productos.
  * Sin base: familias padre. Con base padre: sus subfamilias. Con base subfamilia: ninguna
  * (se oculta el bloque de categoria y queda solo cultivo).
  */
@@ -136,7 +135,7 @@ function agroalfa_core_catalogo_terminos( $base = null ) {
 	if ( -1 === $padre ) {
 		$f = array();
 	} else {
-		$f = get_terms( array( 'taxonomy' => 'familia', 'parent' => $padre, 'hide_empty' => true, 'orderby' => 'term_id' ) );
+		$f = get_terms( array( 'taxonomy' => 'familia', 'parent' => $padre, 'hide_empty' => 0 !== $padre,'orderby' => 'term_id' ) );
 	}
 	$c = get_terms( array( 'taxonomy' => 'cultivo', 'hide_empty' => true, 'orderby' => 'term_id' ) );
 	return array(

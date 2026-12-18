@@ -40,17 +40,6 @@
             "new_lines": "br"
         },
         {
-            "key": "field_agroalfa_ficha_tecnica",
-            "label": "Ficha técnica (PDF)",
-            "name": "ficha_tecnica",
-            "type": "file",
-            "instructions": "",
-            "required": 0,
-            "return_format": "array",
-            "library": "all",
-            "mime_types": "pdf"
-        },
-        {
             "key": "field_agroalfa_relacionados",
             "label": "Productos relacionados",
             "name": "relacionados",
