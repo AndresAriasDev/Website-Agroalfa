@@ -45,6 +45,19 @@
 		grid.setAttribute('aria-busy', 'true');
 	}
 
+	function marcarVacia(fila, n) {
+		if (!fila) { return; }
+		var input = fila.querySelector('input');
+		var vacia = !n && !input.checked;
+		fila.classList.toggle('is-vacia', vacia);
+		input.disabled = vacia;
+		if (vacia) {
+			input.setAttribute('aria-disabled', 'true');
+		} else {
+			input.removeAttribute('aria-disabled');
+		}
+	}
+
 	function cargar(e, empujar) {
 		var q = consulta(e);
 		var url = raiz.dataset.base + (q.toString() ? '?' + q.toString() : '');
@@ -71,7 +84,9 @@
 				if (totalTxt) { totalTxt.textContent = d.total === 1 ? 'producto' : 'productos'; }
 				Array.prototype.forEach.call(document.querySelectorAll('[data-cuenta]'), function (el) {
 					var k = el.dataset.cuenta.split(':');
-					el.textContent = (d.contadores[k[0]] && d.contadores[k[0]][k[1]]) || 0;
+					var n = (d.contadores[k[0]] && d.contadores[k[0]][k[1]]) || 0;
+					el.textContent = n;
+					if (k[0] === 'familia') { marcarVacia(el.closest('.apr__check'), n); }
 				});
 			})
 			.catch(function () {

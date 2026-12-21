@@ -135,7 +135,7 @@ function agroalfa_core_catalogo_terminos( $base = null ) {
 	if ( -1 === $padre ) {
 		$f = array();
 	} else {
-		$f = get_terms( array( 'taxonomy' => 'familia', 'parent' => $padre, 'hide_empty' => 0 !== $padre,'orderby' => 'term_id' ) );
+		$f = get_terms( array( 'taxonomy' => 'familia', 'parent' => $padre, 'hide_empty' => false, 'orderby' => 'term_id' ) );
 	}
 	$c = get_terms( array( 'taxonomy' => 'cultivo', 'hide_empty' => true, 'orderby' => 'term_id' ) );
 	return array(
@@ -386,11 +386,16 @@ function agroalfa_core_catalogo_shortcode( $atts ) {
 				<div class="apr__grupo" role="group" aria-label="<?php echo esc_attr( $ajustes['titulo_familia'] ); ?>">
 					<span class="apr__titulo"><?php echo esc_html( $ajustes['titulo_familia'] ); ?></span>
 					<?php foreach ( $terminos['familia'] as $t ) : ?>
-						<label class="apr__check">
-							<input type="checkbox" name="fam[]" value="<?php echo esc_attr( $t->slug ); ?>" <?php checked( in_array( $t->slug, $f['familia'], true ) ); ?>>
+						<?php
+						$cuenta  = (int) ( $res['contadores']['familia'][ $t->slug ] ?? 0 );
+						$marcada = in_array( $t->slug, $f['familia'], true );
+						$vacia   = ! $cuenta && ! $marcada;
+						?>
+						<label class="apr__check<?php echo $vacia ? ' is-vacia' : ''; ?>">
+							<input type="checkbox" name="fam[]" value="<?php echo esc_attr( $t->slug ); ?>" <?php checked( $marcada ); ?><?php echo $vacia ? ' disabled aria-disabled="true"' : ''; ?>>
 							<span class="apr__caja" aria-hidden="true"></span>
 							<span class="apr__texto"><?php echo esc_html( $t->name ); ?></span>
-							<span class="apr__cuenta" data-cuenta="familia:<?php echo esc_attr( $t->slug ); ?>"><?php echo (int) ( $res['contadores']['familia'][ $t->slug ] ?? 0 ); ?></span>
+							<span class="apr__cuenta" data-cuenta="familia:<?php echo esc_attr( $t->slug ); ?>"><?php echo $cuenta; ?></span>
 						</label>
 					<?php endforeach; ?>
 				</div>
